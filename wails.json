@@ -7,7 +7,7 @@
   "frontend:dev:watcher": "",
   "frontend:dev:serverUrl": "",
   "author": {
-    "name": "QRcody",
+    "name": "Ciuffetto288",
     "email": ""
   },
   "info": {
@@ -15,6 +15,6 @@
     "productName": "QRcody",
     "productVersion": "1.0.0",
     "copyright": "© 2026 QRcody",
-    "comments": "Generatore QR professionale offline"
+    "comments": "Generatore QR offline"
   }
 }
