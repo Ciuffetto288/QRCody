@@ -5,7 +5,7 @@ import "testing"
 func TestAnalyzeMarginsCleanStyle(t *testing.T) {
 	st := DefaultStyle()
 	st.ECC = "H"
-	report, err := AnalyzeMargins("https://qrcody.app/margini", st)
+	report, err := AnalyzeMargins("https://qrcody.ciuffetto.dev/margini", st)
 	if err != nil {
 		t.Fatalf("AnalyzeMargins: %v", err)
 	}
@@ -38,7 +38,7 @@ func TestAnalyzeMarginsUnreadableStyle(t *testing.T) {
 	st := DefaultStyle()
 	st.FG = "#FFFFFF"
 	st.BG = "#FFFFFF"
-	report, err := AnalyzeMargins("https://qrcody.app/invisibile", st)
+	report, err := AnalyzeMargins("https://qrcody.ciuffetto.dev/invisibile", st)
 	if err != nil {
 		t.Fatalf("AnalyzeMargins: %v", err)
 	}
@@ -57,7 +57,7 @@ func TestAnalyzeMarginsStylizedKeepsMargin(t *testing.T) {
 	st.Creative.SafeMode = true
 	st.Creative.Texture = Texture{Type: "waves", Color: "#FFFFFF", Opacity: 0.22, Scale: 1.5, Blend: "over"}
 	st.Creative.Effect = Effect{Type: "bevel", Color: "#FFFFFF", Strength: 0.4, Radius: 0.15, Angle: 135}
-	report, err := AnalyzeMargins("https://qrcody.app/margini", st)
+	report, err := AnalyzeMargins("https://qrcody.ciuffetto.dev/margini", st)
 	if err != nil {
 		t.Fatalf("AnalyzeMargins: %v", err)
 	}

@@ -46,7 +46,7 @@ func TestCustomRegistryEndToEnd(t *testing.T) {
 	if st.Creative.Texture.Blend != "test-average" {
 		t.Fatalf("blend personalizzato perso: %s", st.Creative.Texture.Blend)
 	}
-	c, _, err := RenderCanvas("https://qrcody.app/registry", st, 320)
+	c, _, err := RenderCanvas("https://qrcody.ciuffetto.dev/registry", st, 320)
 	if err != nil {
 		t.Fatal(err)
 	}

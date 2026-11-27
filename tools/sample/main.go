@@ -12,8 +12,8 @@ import (
 )
 
 func main() {
-	write("examples/esempio.png", "https://qrcody.app", classicStyle())
-	write("examples/creativo.png", "https://qrcody.app/creativo", creativeStyle())
+	write("examples/esempio.png", "https://qrcody.ciuffetto.dev", classicStyle())
+	write("examples/creativo.png", "https://qrcody.ciuffetto.dev/creativo", creativeStyle())
 	writeMask("examples/maschera.png")
 }
 
@@ -78,7 +78,7 @@ func classicStyle() qr.Style {
 	st.Shadow.OffsetY = 1.0
 	st.Frame.Enabled = true
 	st.Frame.Text = "scansionami"
-	st.Frame.Subtitle = "qrcody.app"
+	st.Frame.Subtitle = "qrcody.ciuffetto.dev"
 	st.Frame.Uppercase = true
 	st.Frame.TextColor = "#0F172A"
 	st.Frame.Background = "#F1F5FF"
@@ -105,7 +105,7 @@ func creativeStyle() qr.Style {
 	st.Frame.Subtitle = "ogni modulo è una scelta"
 
 	// Qualche modulo personalizzato a mano: colore e forma diversi.
-	m, err := qr.Encode("https://qrcody.app/creativo", st.ECC)
+	m, err := qr.Encode("https://qrcody.ciuffetto.dev/creativo", st.ECC)
 	if err != nil {
 		return st
 	}

@@ -6,7 +6,7 @@ import (
 )
 
 func TestCameraCheckReadable(t *testing.T) {
-	payload := "https://qrcody.app/verifica"
+	payload := "https://qrcody.ciuffetto.dev/verifica"
 	st := DefaultStyle()
 	st.ECC = "H"
 	report, err := CameraCheck(payload, st, 720)
@@ -44,7 +44,7 @@ func TestCameraCheckReadable(t *testing.T) {
 }
 
 func TestCameraCheckStylized(t *testing.T) {
-	payload := "https://qrcody.app/stile"
+	payload := "https://qrcody.ciuffetto.dev/stile"
 	st := DefaultStyle()
 	st.ECC = "H"
 	st.ModuleShape = "dot"
@@ -69,7 +69,7 @@ func TestCameraCheckStylized(t *testing.T) {
 }
 
 func TestCameraCheckFlagsLowContrast(t *testing.T) {
-	payload := "https://qrcody.app/debole"
+	payload := "https://qrcody.ciuffetto.dev/debole"
 	st := DefaultStyle()
 	st.ECC = "H"
 	st.FG = "#CCCCCC"
@@ -96,7 +96,7 @@ func TestCameraCheckFlagsLowContrast(t *testing.T) {
 }
 
 func TestCameraCheckHeavyCreativeStyle(t *testing.T) {
-	payload := "https://qrcody.app/pixel"
+	payload := "https://qrcody.ciuffetto.dev/pixel"
 	st := DefaultStyle()
 	st.ECC = "H"
 	st.Creative.Enabled = true
@@ -118,7 +118,7 @@ func TestCameraCheckHeavyCreativeStyle(t *testing.T) {
 }
 
 func TestCameraMismatchDetected(t *testing.T) {
-	payload := "https://qrcody.app/atteso"
+	payload := "https://qrcody.ciuffetto.dev/atteso"
 	st := DefaultStyle()
 	st.ECC = "H"
 	_, data, err := RenderPNG(payload, st, 600)
@@ -204,14 +204,14 @@ func TestCameraProfilesCoverNewConditions(t *testing.T) {
 func TestSelfCheckUsesCameraProfiles(t *testing.T) {
 	st := DefaultStyle()
 	st.ECC = "H"
-	ok, text, err := SelfCheck("https://qrcody.app/selfcheck", st, 640)
+	ok, text, err := SelfCheck("https://qrcody.ciuffetto.dev/selfcheck", st, 640)
 	if err != nil {
 		t.Fatalf("SelfCheck: %v", err)
 	}
 	if !ok {
 		t.Fatal("SelfCheck deve superare la verifica per lo stile di base")
 	}
-	if text != "https://qrcody.app/selfcheck" {
+	if text != "https://qrcody.ciuffetto.dev/selfcheck" {
 		t.Fatalf("testo inatteso: %q", text)
 	}
 }

@@ -29,7 +29,7 @@ func TestFunctionModulesProtected(t *testing.T) {
 }
 
 func TestMaskKeepsFunctionModules(t *testing.T) {
-	payload := "https://qrcody.app/mask"
+	payload := "https://qrcody.ciuffetto.dev/mask"
 	st := DefaultStyle()
 	st.ECC = "H"
 	st.Creative.Enabled = true
@@ -65,7 +65,7 @@ func TestMaskKeepsFunctionModules(t *testing.T) {
 }
 
 func TestDiagnosticsReport(t *testing.T) {
-	payload := "https://qrcody.app/diagnostica"
+	payload := "https://qrcody.ciuffetto.dev/diagnostica"
 	st := DefaultStyle()
 	st.ECC = "H"
 	report, err := BuildDiagnostics(payload, st, 512, 25, 300)
@@ -90,7 +90,7 @@ func TestDiagnosticsReport(t *testing.T) {
 }
 
 func TestDiagnosticsPrintWarning(t *testing.T) {
-	payload := "https://qrcody.app/stampa-molto-piccola?con=un-contenuto-lungo-per-aumentare-la-versione"
+	payload := "https://qrcody.ciuffetto.dev/stampa-molto-piccola?con=un-contenuto-lungo-per-aumentare-la-versione"
 	report, err := BuildDiagnostics(payload, DefaultStyle(), 512, 12, 300)
 	if err != nil {
 		t.Fatalf("BuildDiagnostics: %v", err)
@@ -104,7 +104,7 @@ func TestDiagnosticsPrintWarning(t *testing.T) {
 }
 
 func TestAutoFixRepairsHeavyStyle(t *testing.T) {
-	payload := "https://qrcody.app/autofix"
+	payload := "https://qrcody.ciuffetto.dev/autofix"
 	st := DefaultStyle()
 	st.ECC = "M"
 	st.Creative.Enabled = true
@@ -131,7 +131,7 @@ func TestAutoFixRepairsHeavyStyle(t *testing.T) {
 }
 
 func TestCameraSamples(t *testing.T) {
-	samples, err := CameraSamples("https://qrcody.app/camera", DefaultStyle(), 480)
+	samples, err := CameraSamples("https://qrcody.ciuffetto.dev/camera", DefaultStyle(), 480)
 	if err != nil {
 		t.Fatalf("CameraSamples: %v", err)
 	}
@@ -156,7 +156,7 @@ func TestCameraSamples(t *testing.T) {
 }
 
 func TestRenderDeterministic(t *testing.T) {
-	payload := "https://qrcody.app/deterministico"
+	payload := "https://qrcody.ciuffetto.dev/deterministico"
 	st := DefaultStyle()
 	st.Creative.Enabled = true
 	st.Creative.Seed = 4242

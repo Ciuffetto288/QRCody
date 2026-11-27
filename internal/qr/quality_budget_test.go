@@ -15,7 +15,7 @@ func TestEngineBudget(t *testing.T) {
 	}
 	st := creativeTestStyle()
 	start := time.Now()
-	profile, err := AnalyzeEngine("https://qrcody.app/budget", st, 1024)
+	profile, err := AnalyzeEngine("https://qrcody.ciuffetto.dev/budget", st, 1024)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -44,20 +44,20 @@ func TestEngineNoLeakAcrossRenders(t *testing.T) {
 	}
 	st := creativeTestStyle()
 	for i := 0; i < 3; i++ {
-		if _, _, err := RenderCanvas("https://qrcody.app/leak", st, 256); err != nil {
+		if _, _, err := RenderCanvas("https://qrcody.ciuffetto.dev/leak", st, 256); err != nil {
 			t.Fatal(err)
 		}
 	}
-	first, err := AnalyzeEngine("https://qrcody.app/leak", st, 256)
+	first, err := AnalyzeEngine("https://qrcody.ciuffetto.dev/leak", st, 256)
 	if err != nil {
 		t.Fatal(err)
 	}
 	for i := 0; i < 3; i++ {
-		if _, _, err := RenderCanvas("https://qrcody.app/leak", st, 256); err != nil {
+		if _, _, err := RenderCanvas("https://qrcody.ciuffetto.dev/leak", st, 256); err != nil {
 			t.Fatal(err)
 		}
 	}
-	second, err := AnalyzeEngine("https://qrcody.app/leak", st, 256)
+	second, err := AnalyzeEngine("https://qrcody.ciuffetto.dev/leak", st, 256)
 	if err != nil {
 		t.Fatal(err)
 	}

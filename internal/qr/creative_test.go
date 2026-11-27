@@ -44,7 +44,7 @@ func creativeTestStyle() Style {
 }
 
 func TestCreativeEngineReadable(t *testing.T) {
-	payload := "https://qrcody.app/creative-engine"
+	payload := "https://qrcody.ciuffetto.dev/creative-engine"
 	st := creativeTestStyle()
 	_, data, err := RenderPNG(payload, st, 900)
 	if err != nil {
@@ -63,7 +63,7 @@ func TestCreativeEngineReadable(t *testing.T) {
 }
 
 func TestCreativeEngineDeterministic(t *testing.T) {
-	payload := "https://qrcody.app/deterministico"
+	payload := "https://qrcody.ciuffetto.dev/deterministico"
 	st := creativeTestStyle()
 	st.Creative.Seed = 42
 	_, a, err := RenderPNG(payload, st, 700)
@@ -81,7 +81,7 @@ func TestCreativeEngineDeterministic(t *testing.T) {
 
 func TestCreativeEngineSVGFallback(t *testing.T) {
 	st := creativeTestStyle()
-	res, err := RenderSVG("https://qrcody.app/svg", st, 640)
+	res, err := RenderSVG("https://qrcody.ciuffetto.dev/svg", st, 640)
 	if err != nil {
 		t.Fatalf("RenderSVG: %v", err)
 	}
@@ -94,7 +94,7 @@ func TestCreativeEngineSVGFallback(t *testing.T) {
 }
 
 func TestCreativeEngineMask(t *testing.T) {
-	payload := "https://qrcody.app/maschera"
+	payload := "https://qrcody.ciuffetto.dev/maschera"
 	st := DefaultStyle()
 	st.ECC = "H"
 	st.Creative.Enabled = true
@@ -119,7 +119,7 @@ func TestCreativeEngineMask(t *testing.T) {
 }
 
 func TestCreativeEngineOverrides(t *testing.T) {
-	payload := "https://qrcody.app/override"
+	payload := "https://qrcody.ciuffetto.dev/override"
 	base := DefaultStyle()
 	base.ECC = "H"
 	_, basePNG, err := RenderPNG(payload, base, 800)
@@ -160,7 +160,7 @@ func TestRenderCanvasDimensions(t *testing.T) {
 	st := DefaultStyle()
 	st.Frame.Enabled = true
 	st.Frame.Text = "TITOLO"
-	c, m, err := RenderCanvas("https://qrcody.app/canvas", st, 512)
+	c, m, err := RenderCanvas("https://qrcody.ciuffetto.dev/canvas", st, 512)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -178,11 +178,11 @@ func TestRenderCanvasDimensions(t *testing.T) {
 func TestTextureImageSampling(t *testing.T) {
 	st := creativeTestStyle()
 	st.Creative.Texture = Texture{Type: "image", Color: "#FFFFFF", Opacity: 0.5, Scale: 1, Blend: "over", Data: "data:image/png;base64," + testLogoBase64}
-	_, data, err := RenderPNG("https://qrcody.app/texture", st, 700)
+	_, data, err := RenderPNG("https://qrcody.ciuffetto.dev/texture", st, 700)
 	if err != nil {
 		t.Fatalf("texture immagine: %v", err)
 	}
-	if _, err := Verify(data, "https://qrcody.app/texture"); err != nil {
+	if _, err := Verify(data, "https://qrcody.ciuffetto.dev/texture"); err != nil {
 		t.Fatalf("texture immagine illeggibile: %v", err)
 	}
 }
@@ -207,7 +207,7 @@ func TestModuleOverrideNormalize(t *testing.T) {
 func TestCreativeEngineNewShapesDecodable(t *testing.T) {
 	for _, shape := range []string{"octagon", "notch", "burst"} {
 		t.Run(shape, func(t *testing.T) {
-			payload := "https://qrcody.app/forma-" + shape
+			payload := "https://qrcody.ciuffetto.dev/forma-" + shape
 			st := DefaultStyle()
 			st.ECC = "H"
 			st.ModuleShape = shape
@@ -227,7 +227,7 @@ func TestCreativeEngineNewTexturesAndEffects(t *testing.T) {
 	textures := []string{"waves", "bricks", "scanlines", "speckle", "rings"}
 	for _, tex := range textures {
 		t.Run("texture-"+tex, func(t *testing.T) {
-			payload := "https://qrcody.app/texture-" + tex
+			payload := "https://qrcody.ciuffetto.dev/texture-" + tex
 			st := DefaultStyle()
 			st.ECC = "H"
 			st.Creative.Enabled = true
@@ -244,7 +244,7 @@ func TestCreativeEngineNewTexturesAndEffects(t *testing.T) {
 	effects := []string{"bevel", "gloss", "innerShadow", "neon"}
 	for _, eff := range effects {
 		t.Run("effect-"+eff, func(t *testing.T) {
-			payload := "https://qrcody.app/effetto-" + eff
+			payload := "https://qrcody.ciuffetto.dev/effetto-" + eff
 			st := DefaultStyle()
 			st.ECC = "H"
 			st.Creative.Enabled = true
@@ -303,7 +303,7 @@ func TestCreativePatternsRender(t *testing.T) {
 	for _, pattern := range []string{"waves", "hex", "scanlines"} {
 		st := DefaultStyle()
 		st.Pattern = Pattern{Type: pattern, Color: "#CBD5E1", Opacity: 0.3, Scale: 1}
-		_, data, err := RenderPNG("https://qrcody.app/pattern-"+pattern, st, 480)
+		_, data, err := RenderPNG("https://qrcody.ciuffetto.dev/pattern-"+pattern, st, 480)
 		if err != nil {
 			t.Fatalf("%s: %v", pattern, err)
 		}
@@ -316,7 +316,7 @@ func TestCreativePatternsRender(t *testing.T) {
 func TestTransparentBackgroundKeepsAlpha(t *testing.T) {
 	st := DefaultStyle()
 	st.Transparent = true
-	_, data, err := RenderPNG("https://qrcody.app/trasparente", st, 320)
+	_, data, err := RenderPNG("https://qrcody.ciuffetto.dev/trasparente", st, 320)
 	if err != nil {
 		t.Fatal(err)
 	}

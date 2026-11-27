@@ -33,7 +33,7 @@ func TestEncodeTooLong(t *testing.T) {
 }
 
 func TestRenderRoundTrip(t *testing.T) {
-	payload := "https://qrcody.app/prova?x=1&y=due"
+	payload := "https://qrcody.ciuffetto.dev/prova?x=1&y=due"
 	shapes := []string{"square", "rounded", "dot", "classy", "diamond", "star", "plus", "triangle", "hexagon", "squircle", "cross", "leaf", "shield", "cut", "extra", "octagon", "notch", "burst"}
 	for _, shape := range shapes {
 		st := DefaultStyle()
@@ -67,11 +67,11 @@ func TestRenderWithLogoAndFrame(t *testing.T) {
 	st.EyeOuter = "#0F172A"
 	st.EyeInner = "#2563EB"
 
-	_, data, err := RenderPNG("https://qrcody.app", st, 600)
+	_, data, err := RenderPNG("https://qrcody.ciuffetto.dev", st, 600)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := Verify(data, "https://qrcody.app"); err != nil {
+	if _, err := Verify(data, "https://qrcody.ciuffetto.dev"); err != nil {
 		t.Fatalf("con logo e cornice: %v", err)
 	}
 }
@@ -126,15 +126,15 @@ func TestAdvancedStyleRoundTrip(t *testing.T) {
 	st.Frame.Radius = 0.4
 	st.ECC = "H"
 
-	_, data, err := RenderPNG("https://qrcody.app/avanzato", st, 800)
+	_, data, err := RenderPNG("https://qrcody.ciuffetto.dev/avanzato", st, 800)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := Verify(data, "https://qrcody.app/avanzato"); err != nil {
+	if _, err := Verify(data, "https://qrcody.ciuffetto.dev/avanzato"); err != nil {
 		t.Fatalf("stile avanzato non leggibile: %v", err)
 	}
 
-	res, err := RenderSVG("https://qrcody.app/avanzato", st, 800)
+	res, err := RenderSVG("https://qrcody.ciuffetto.dev/avanzato", st, 800)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -194,7 +194,7 @@ func TestCryptoPayloads(t *testing.T) {
 }
 
 func TestRotatedModulesRoundTrip(t *testing.T) {
-	payload := "https://qrcody.app/rotazione"
+	payload := "https://qrcody.ciuffetto.dev/rotazione"
 	for _, shape := range []string{"plus", "hexagon", "diamond"} {
 		for _, rot := range []int{15, 45, 90, 180} {
 			st := DefaultStyle()
@@ -229,11 +229,11 @@ func TestPatternLogoRingFrameTop(t *testing.T) {
 	st.CanvasRadius = 0.18
 	st.ECC = "H"
 
-	_, data, err := RenderPNG("https://qrcody.app/pattern", st, 800)
+	_, data, err := RenderPNG("https://qrcody.ciuffetto.dev/pattern", st, 800)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := Verify(data, "https://qrcody.app/pattern"); err != nil {
+	if _, err := Verify(data, "https://qrcody.ciuffetto.dev/pattern"); err != nil {
 		t.Fatalf("pattern + anello + cornice alta non leggibile: %v", err)
 	}
 	img, err := png.Decode(bytes.NewReader(data))
@@ -247,7 +247,7 @@ func TestPatternLogoRingFrameTop(t *testing.T) {
 		t.Fatal("centro della scheda trasparente")
 	}
 
-	res, err := RenderSVG("https://qrcody.app/pattern", st, 800)
+	res, err := RenderSVG("https://qrcody.ciuffetto.dev/pattern", st, 800)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -286,11 +286,11 @@ func TestSampleStyleRoundTrip(t *testing.T) {
 	st.Frame.Background = "#F1F5FF"
 	st.ECC = "H"
 
-	_, data, err := RenderPNG("https://qrcody.app", st, 900)
+	_, data, err := RenderPNG("https://qrcody.ciuffetto.dev", st, 900)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := Verify(data, "https://qrcody.app"); err != nil {
+	if _, err := Verify(data, "https://qrcody.ciuffetto.dev"); err != nil {
 		t.Fatalf("lo stile di esempio non è leggibile: %v", err)
 	}
 }
@@ -391,7 +391,7 @@ func TestStyleNormalize(t *testing.T) {
 const testLogoBase64 = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="
 
 func TestNewModuleAndEyeShapes(t *testing.T) {
-	payload := "https://qrcody.app/forme"
+	payload := "https://qrcody.ciuffetto.dev/forme"
 	cases := []struct {
 		name string
 		st   Style
@@ -480,7 +480,7 @@ func TestExtractPalette(t *testing.T) {
 
 func TestEncodeRasterFormats(t *testing.T) {
 	st := DefaultStyle()
-	_, pngData, err := RenderPNG("https://qrcody.app/raster", st, 256)
+	_, pngData, err := RenderPNG("https://qrcody.ciuffetto.dev/raster", st, 256)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -503,8 +503,8 @@ func TestEncodeRasterFormats(t *testing.T) {
 func TestPDFItemsAndOptions(t *testing.T) {
 	st := DefaultStyle()
 	items := []PDFItem{
-		{Payload: "https://qrcody.app/uno", Style: st, Label: "uno"},
-		{Payload: "https://qrcody.app/due", Style: st, Label: "due"},
+		{Payload: "https://qrcody.ciuffetto.dev/uno", Style: st, Label: "uno"},
+		{Payload: "https://qrcody.ciuffetto.dev/due", Style: st, Label: "due"},
 	}
 	for _, perPage := range []int{1, 4, 9, 24} {
 		opt := DefaultPDFOptions()

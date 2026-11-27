@@ -12,14 +12,14 @@ func TestRenderContextCanceled(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
 	st := creativeTestStyle()
-	if _, _, err := RenderPNGContext(ctx, "https://qrcody.app/cancel", st, 512); err == nil {
+	if _, _, err := RenderPNGContext(ctx, "https://qrcody.ciuffetto.dev/cancel", st, 512); err == nil {
 		t.Fatal("il rendering raster annullato doveva fallire")
 	} else if !errors.Is(err, context.Canceled) {
 		t.Fatalf("errore inatteso: %v", err)
 	}
 
 	plain := DefaultStyle()
-	if _, err := RenderSVGContext(ctx, "https://qrcody.app/cancel", plain, 512); err == nil {
+	if _, err := RenderSVGContext(ctx, "https://qrcody.ciuffetto.dev/cancel", plain, 512); err == nil {
 		t.Fatal("il rendering SVG annullato doveva fallire")
 	}
 }
@@ -27,11 +27,11 @@ func TestRenderContextCanceled(t *testing.T) {
 // TestRenderContextBackground resta identico al percorso classico.
 func TestRenderContextBackground(t *testing.T) {
 	st := creativeTestStyle()
-	a, b, err := RenderPNGContext(context.Background(), "https://qrcody.app/same", st, 256)
+	a, b, err := RenderPNGContext(context.Background(), "https://qrcody.ciuffetto.dev/same", st, 256)
 	if err != nil {
 		t.Fatal(err)
 	}
-	c, d, err := RenderPNG("https://qrcody.app/same", st, 256)
+	c, d, err := RenderPNG("https://qrcody.ciuffetto.dev/same", st, 256)
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -27,7 +27,7 @@ func TestEngineGoldenPixels(t *testing.T) {
 	clean.ModuleShape = "dot"
 	clean.Gradient.Enabled = true
 	clean.Gradient.Stops = []GradientStop{{0, "#0F172A"}, {1, "#2563EB"}}
-	c, _, err := RenderCanvas("https://qrcody.app/golden-clean", clean, 1024)
+	c, _, err := RenderCanvas("https://qrcody.ciuffetto.dev/golden-clean", clean, 1024)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -35,7 +35,7 @@ func TestEngineGoldenPixels(t *testing.T) {
 
 	pixel := creativeTestStyle()
 	pixel.Creative.Seed = 42
-	c2, _, err := RenderCanvas("https://qrcody.app/golden-pixel", pixel, 800)
+	c2, _, err := RenderCanvas("https://qrcody.ciuffetto.dev/golden-pixel", pixel, 800)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -114,7 +114,7 @@ func assertGolden(t *testing.T, name string, c *Canvas) {
 
 func TestEnginePipelineStages(t *testing.T) {
 	st := creativeTestStyle()
-	c, m, report, err := RenderCanvasReport("https://qrcody.app/pipeline", st, 512)
+	c, m, report, err := RenderCanvasReport("https://qrcody.ciuffetto.dev/pipeline", st, 512)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -142,7 +142,7 @@ func TestEnginePipelineStages(t *testing.T) {
 // incorpori esattamente il PNG dell'export, invece di ridisegnare una variante.
 func TestPreviewExportParity(t *testing.T) {
 	st := creativeTestStyle()
-	payload := "https://qrcody.app/parita"
+	payload := "https://qrcody.ciuffetto.dev/parita"
 	res, err := RenderSVG(payload, st, 480)
 	if err != nil {
 		t.Fatal(err)
@@ -178,7 +178,7 @@ func TestParallelTilesMatchSequential(t *testing.T) {
 	st.Creative.Effect = Effect{Type: "outerGlow", Color: "#66CCFF", Strength: 0.5, Radius: 0.4}
 	st.Creative.Overrides = []ModuleOverride{{X: 10, Y: 12, Shape: "dot", Rotation: 25, Scale: 1.1, Opacity: 1}}
 	st.Normalize()
-	payload := "https://qrcody.app/tile"
+	payload := "https://qrcody.ciuffetto.dev/tile"
 
 	seq, _, _, _, _, err := renderEngineReport(payload, st, 800, 1)
 	if err != nil {
@@ -218,7 +218,7 @@ func TestParallelTilesMatchSequential(t *testing.T) {
 func TestAnalyzeEngineProfile(t *testing.T) {
 	st := creativeTestStyle()
 	st.Normalize()
-	profile, err := AnalyzeEngine("https://qrcody.app/engine-profile", st, 1024)
+	profile, err := AnalyzeEngine("https://qrcody.ciuffetto.dev/engine-profile", st, 1024)
 	if err != nil {
 		t.Fatal(err)
 	}

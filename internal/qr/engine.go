@@ -1150,8 +1150,8 @@ func (e *creativeEngine) roundRect(c *Canvas, x, y, w, h, rTL, rTR, rBR, rBL flo
 	}
 	nTL, nTR := rTL/w, rTR/w
 	nBR, nBL := rBR/w, rBL/w
-	r, g, b, a := col.RGBA()
-	cr, cg, cb, ca := float32(r)/255, float32(g)/255, float32(b)/255, float32(a)/255
+	// col è un color.NRGBA: RGBA() restituisce valori a 16 bit premoltiplicati.
+	cr, cg, cb, ca := engine.RGBA(col)
 	x0 := int(math.Floor(x))
 	y0 := int(math.Floor(y))
 	x1 := int(math.Ceil(x + w))

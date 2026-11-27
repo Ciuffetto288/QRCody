@@ -1,5 +1,5 @@
 content,filename,ecc,fg,bg,size,shape,frame,logo
-https://qrcody.app,demo-link,M,#111111,#FFFFFF,1024,square,,
+https://qrcody.ciuffetto.dev,demo-link,M,#111111,#FFFFFF,1024,square,,
 WIFI:T:WPA;S:Casa;P:password;;,wifi-casa,H,#0F172A,#FFFFFF,1024,dot,,
 SMSTO:+393331234567:Ciao!,sms-demo,M,#111111,#FFFFFF,1024,rounded,,
 mailto:info@example.com?subject=Ciao,email-demo,M,#2563EB,#FFFFFF,1024,classy,,

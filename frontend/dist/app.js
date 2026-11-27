@@ -966,7 +966,7 @@ function inspectorHTML() {
     toggle("frame.enabled", "Aggiungi cornice con testo", s.frame.enabled) +
     (s.frame.enabled
       ? `<div class="field"><label>Testo</label><input type="text" data-style="frame.text" value="${escapeHtml(s.frame.text)}" placeholder="SCANSIONAMI"></div>` +
-        `<div class="field"><label>Sottotitolo (facoltativo)</label><input type="text" data-style="frame.subtitle" value="${escapeHtml(s.frame.subtitle)}" placeholder="qrcody.app"></div>` +
+        `<div class="field"><label>Sottotitolo (facoltativo)</label><input type="text" data-style="frame.subtitle" value="${escapeHtml(s.frame.subtitle)}" placeholder="qrcody.ciuffetto.dev"></div>` +
         select("frame.position", "Posizione", [["bottom", "Sotto il QR"], ["top", "Sopra il QR"]], s.frame.position) +
         select("frame.font", "Carattere", [["sans", "Lineare"], ["mono", "Monospazio"], ["italic", "Corsivo"]], s.frame.font) +
         select("frame.align", "Allineamento", [["left", "Sinistra"], ["center", "Centro"], ["right", "Destra"]], s.frame.align) +

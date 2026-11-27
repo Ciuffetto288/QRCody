@@ -13,7 +13,7 @@ func BenchmarkRenderPNG(b *testing.B) {
 	st.EyeFrame = "rounded"
 	st.Gradient.Enabled = true
 	st.Gradient.Stops = []GradientStop{{0, "#0F172A"}, {1, "#2563EB"}}
-	payload := "https://qrcody.app/benchmark"
+	payload := "https://qrcody.ciuffetto.dev/benchmark"
 	b.ReportAllocs()
 	for i := 0; i < b.N; i++ {
 		if _, _, err := RenderPNG(payload, st, 720); err != nil {
@@ -24,7 +24,7 @@ func BenchmarkRenderPNG(b *testing.B) {
 
 func BenchmarkRenderCreativeEngine(b *testing.B) {
 	st := creativeTestStyle()
-	payload := "https://qrcody.app/benchmark-pixel"
+	payload := "https://qrcody.ciuffetto.dev/benchmark-pixel"
 	b.ReportAllocs()
 	for i := 0; i < b.N; i++ {
 		if _, _, err := RenderPNG(payload, st, 720); err != nil {
@@ -36,7 +36,7 @@ func BenchmarkRenderCreativeEngine(b *testing.B) {
 func BenchmarkRenderSVG(b *testing.B) {
 	st := DefaultStyle()
 	st.ECC = "H"
-	payload := "https://qrcody.app/benchmark-svg"
+	payload := "https://qrcody.ciuffetto.dev/benchmark-svg"
 	b.ReportAllocs()
 	for i := 0; i < b.N; i++ {
 		if _, err := RenderSVG(payload, st, 1024); err != nil {
@@ -47,7 +47,7 @@ func BenchmarkRenderSVG(b *testing.B) {
 
 func BenchmarkRenderCreativeSVGPreview(b *testing.B) {
 	st := creativeTestStyle()
-	payload := "https://qrcody.app/benchmark-preview"
+	payload := "https://qrcody.ciuffetto.dev/benchmark-preview"
 	b.ReportAllocs()
 	for i := 0; i < b.N; i++ {
 		if _, err := RenderSVG(payload, st, 1024); err != nil {
@@ -61,7 +61,7 @@ func BenchmarkRenderCreativeSVGPreview(b *testing.B) {
 func BenchmarkCreativeEngineScaling(b *testing.B) {
 	st := creativeTestStyle()
 	st.Normalize()
-	payload := "https://qrcody.app/benchmark-tiles"
+	payload := "https://qrcody.ciuffetto.dev/benchmark-tiles"
 	for _, workers := range []int{1, runtime.GOMAXPROCS(0)} {
 		b.Run(fmt.Sprintf("workers-%d", workers), func(b *testing.B) {
 			b.ReportAllocs()
