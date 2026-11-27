@@ -33,7 +33,7 @@ progetto usa [Semantic Versioning](https://semver.org/lang/it/).
 - CLI completa, batch CSV → ZIP/PDF, progetti `.qrcody`, preset, brand kit, temi,
   calibrazione su foto e confronto varianti.
 - Report del motore con tempi per stage, allocazioni, cache e warning.
-- Test di golden hash, parità anteprima/export, race, fuzz, budget e assenza di
+- Test di golden di rendering, parità anteprima/export, race, fuzz, budget e assenza di
   perdite tra rendering.
 - Documentazione del motore in [`docs/MOTORE.md`](docs/MOTORE.md).
 

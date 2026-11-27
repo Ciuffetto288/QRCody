@@ -59,7 +59,7 @@ coerente.
 - `go vet ./...` deve passare.
 - Preferisci funzioni piccole e nomi espliciti; commenta le scelte non ovvie.
 - Non introdurre dipendenze di rete, telemetria o servizi esterni.
-- Non cambiare l'output grafico senza aggiornare i test di parità e i golden hash.
+- Non cambiare l'output grafico senza aggiornare i test di parità e i golden di rendering.
 - Mantieni il rendering indipendente dal numero di worker: il risultato deve essere
   identico con 1 o con N core.
 

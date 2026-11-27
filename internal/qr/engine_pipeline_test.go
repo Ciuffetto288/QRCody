@@ -2,17 +2,25 @@ package qr
 
 import (
 	"bytes"
-	"crypto/sha256"
 	"encoding/base64"
-	"fmt"
+	"image"
+	"image/draw"
+	"image/png"
+	"os"
+	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
 )
 
-// TestEngineGoldenPixels blocca il rendering del motore a livello di pixel.
-// Se il test fallisce dopo una modifica voluta a forme, effetti o compositing,
-// aggiornare gli hash qui sotto: il diff è la prova che l'output è cambiato.
+// TestEngineGoldenPixels blocca il rendering del motore a livello visivo.
+// I riferimenti sono PNG in testdata: il confronto tollera le differenze di
+// arrotondamento tra architetture (arm64, amd64), ma fallisce se cambiano
+// forme, colori, texture o compositing.
+//
+// Per rigenerare i riferimenti dopo una modifica voluta:
+//
+//	UPDATE_GOLDEN=1 go test ./internal/qr -run TestEngineGoldenPixels
 func TestEngineGoldenPixels(t *testing.T) {
 	clean := DefaultStyle()
 	clean.ECC = "H"
@@ -23,9 +31,7 @@ func TestEngineGoldenPixels(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := fmt.Sprintf("%x", sha256.Sum256(c.ToNRGBA().Pix)); got != "bb14571286efb0621b6f6b15c2cf15e353a3249507af4509b2fe31dcb99e70f0" {
-		t.Fatalf("golden clean cambiato: %s", got)
-	}
+	assertGolden(t, "golden-clean.png", c)
 
 	pixel := creativeTestStyle()
 	pixel.Creative.Seed = 42
@@ -33,8 +39,76 @@ func TestEngineGoldenPixels(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := fmt.Sprintf("%x", sha256.Sum256(c2.ToNRGBA().Pix)); got != "9581c8375e5b906a4ae048deb0795e0f743c16a3cb539e4441ad9f04fd94a203" {
-		t.Fatalf("golden pixel cambiato: %s", got)
+	assertGolden(t, "golden-creative.png", c2)
+}
+
+// assertGolden confronta il canvas con il PNG di riferimento. La tolleranza
+// copre solo il rumore di arrotondamento tra piattaforme: al massimo 2 livelli
+// per canale e pochi pixel diversi. Un cambiamento reale supera questi limiti.
+func assertGolden(t *testing.T, name string, c *Canvas) {
+	t.Helper()
+	got := c.ToNRGBA()
+	path := filepath.Join("testdata", name)
+	if os.Getenv("UPDATE_GOLDEN") != "" {
+		if err := os.MkdirAll("testdata", 0o755); err != nil {
+			t.Fatal(err)
+		}
+		f, err := os.Create(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := png.Encode(f, got); err != nil {
+			f.Close()
+			t.Fatal(err)
+		}
+		if err := f.Close(); err != nil {
+			t.Fatal(err)
+		}
+		return
+	}
+
+	f, err := os.Open(path)
+	if err != nil {
+		t.Fatalf("golden %s mancante: %v", name, err)
+	}
+	defer f.Close()
+	ref, err := png.Decode(f)
+	if err != nil {
+		t.Fatalf("golden %s non valido: %v", name, err)
+	}
+	want := image.NewNRGBA(got.Bounds())
+	draw.Draw(want, want.Bounds(), ref, ref.Bounds().Min, draw.Src)
+
+	const maxChannelDiff = 2
+	maxDiffPixels := (c.W * c.H) / 10000
+	if maxDiffPixels < 8 {
+		maxDiffPixels = 8
+	}
+	var maxDiff, diffPixels int
+	var sum int64
+	for i := 0; i < len(got.Pix); i += 4 {
+		d := 0
+		for k := 0; k < 4; k++ {
+			v := int(got.Pix[i+k]) - int(want.Pix[i+k])
+			if v < 0 {
+				v = -v
+			}
+			if v > d {
+				d = v
+			}
+			sum += int64(v)
+		}
+		if d > 0 {
+			diffPixels++
+		}
+		if d > maxDiff {
+			maxDiff = d
+		}
+	}
+	mean := float64(sum) / float64(len(got.Pix))
+	if maxDiff > maxChannelDiff || diffPixels > maxDiffPixels || mean > 0.001 {
+		t.Fatalf("golden %s cambiato: maxDiff=%d, pixel diversi=%d (limite %d), media=%.5f",
+			name, maxDiff, diffPixels, maxDiffPixels, mean)
 	}
 }
 

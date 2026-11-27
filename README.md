@@ -236,7 +236,7 @@ I test del Motore creativo verificano determinismo, nuove forme, texture ed effe
 maschere, override, modalità protetta, fallback SVG e leggibilità con i profili
 fotocamera; i test del package `engine` coprono canvas, blend, resize, SDF,
 copertura analitica, colore, ordine degli stage, propagazione errori, supersampling,
-pipeline serializzabili e stage tipizzati; golden hash e parità anteprima/export
+pipeline serializzabili e stage tipizzati; golden di rendering e parità anteprima/export
 bloccano regressioni del rendering. I fuzz test coprono compositing, copertura,
 decoder immagini e normalizzazione degli stili; `TestEngineBudget` e
 `TestEngineNoLeakAcrossRenders` impongono tetti a tempo e allocazioni. I benchmark

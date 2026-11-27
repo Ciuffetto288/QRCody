@@ -155,9 +155,11 @@ go test -race ./engine ./internal/qr -run 'TestParallel|TestEnginePipeline' -v
 go test ./internal/qr -fuzz FuzzStyleJSON -fuzztime 30s
 ```
 
-`TestEngineGoldenPixels` blocca l'hash dei pixel di due stili campione. Se una
-modifica voluta cambia l'output, il test fallisce e l'hash va aggiornato: il diff
-è la prova che il rendering è cambiato. `TestPreviewExportParity` verifica che
+`TestEngineGoldenPixels` confronta due stili campione con PNG di riferimento in
+`internal/qr/testdata`. La tolleranza copre solo le differenze di arrotondamento
+tra architetture; se una modifica voluta cambia l'output, rigenera i riferimenti
+con `UPDATE_GOLDEN=1 go test ./internal/qr -run TestEngineGoldenPixels` e
+verifica il diff. `TestPreviewExportParity` verifica che
 l'SVG del Motore creativo contenga esattamente il PNG dell'export.
 `TestParallelTilesMatchSequential` confronta rendering sequenziale e a tile: il
 numero di worker non deve cambiare l'immagine. `TestEngineBudget` e
@@ -219,5 +221,5 @@ supportata è il rendering CPU su tile adattivi, che usa già tutti i core e
 mantiene il risultato indipendente dal numero di worker.
 
 Se in futuro verrà aggiunto un backend GPU, dovrà rispettare lo stesso contratto
-`Stage` e superare gli stessi test di golden hash, parità anteprima/export e
+`Stage` e superare gli stessi test di golden di rendering, parità anteprima/export e
 determinismo; non sarà un percorso di rendering separato.
