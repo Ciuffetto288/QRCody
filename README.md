@@ -23,7 +23,7 @@
   <a href="#cli">CLI</a> ·
   <a href="#tests">Tests</a> ·
   <a href="#project-layout">Project layout</a> ·
-  <a href="CONTRIBUTING.md">Contributing</a> ·
+  <a href="CONTRIBUTING_EN.md">Contributing</a> ·
   <a href="CONTRIBUTORS.md">Contributors</a> ·
   <a href="README.it.md">Italiano</a>
 </p>
@@ -286,7 +286,7 @@ tools/sample            sample image generator
 
 There is a single renderer and it lives in Go: preview and export use the same code,
 so what you see is exactly what you get. The graphics engine is described in
-[`docs/MOTORE.md`](docs/MOTORE.md): API, stages, invariants and extension points.
+[`docs/MOTORE_EN.md`](docs/MOTORE_EN.md): API, stages, invariants and extension points.
 
 ## Privacy
 
@@ -323,20 +323,20 @@ personal data; projects stay in the system configuration folder
 
 Contributions are welcome. Before opening a pull request:
 
-1. read [`CONTRIBUTING.md`](CONTRIBUTING.md);
+1. read [`CONTRIBUTING_EN.md`](CONTRIBUTING_EN.md);
 2. run `gofmt -w .`, `go vet ./...` and `go test ./...`;
 3. keep rendering deterministic and preserve preview/export parity;
 4. add or update tests when you touch the engine, styles or formats.
 
 To report a problem, use the templates in `.github/ISSUE_TEMPLATE/`. For security
-issues, read [`SECURITY.md`](SECURITY.md). Contributors are listed in
+issues, read [`SECURITY_EN.md`](SECURITY_EN.md). Contributors are listed in
 [`CONTRIBUTORS.md`](CONTRIBUTORS.md).
 
 ## Roadmap
 
 The main features are complete. The roadmap, architecture decisions and items that are
 explicitly out of scope (such as Metal GPU acceleration) are described in
-[`ROADMAP.md`](ROADMAP.md).
+[`ROADMAP_EN.md`](ROADMAP_EN.md).
 
 ## License
 
@@ -346,7 +346,7 @@ available over a network, you must offer the corresponding source code under the
 AGPL-3.0. Dependencies keep their own licenses; in particular `goqr` is distributed
 under the LGPL-3.0. Before distributing compiled binaries, make sure you comply with
 the terms of all dependencies listed in
-[`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) and in the [`NOTICE`](NOTICE) file.
+[`THIRD_PARTY_NOTICES_EN.md`](THIRD_PARTY_NOTICES_EN.md) and in the [`NOTICE`](NOTICE) file.
 
 ## Acknowledgements
 
