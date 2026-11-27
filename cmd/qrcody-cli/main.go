@@ -21,20 +21,49 @@ import (
 	"reflect"
 	"strings"
 
+	"qrcody/internal/applang"
 	"qrcody/internal/batch"
 	"qrcody/internal/qr"
 )
 
+func t(it, en string) string {
+	if applang.Current() == "it" {
+		return it
+	}
+	return en
+}
+
+// langFromArgs legge --lang prima del parsing dei flag del comando.
+func langFromArgs(args []string) string {
+	lang := ""
+	for i, arg := range args {
+		switch {
+		case arg == "-lang" || arg == "--lang":
+			if i+1 < len(args) {
+				lang = args[i+1]
+			}
+		case strings.HasPrefix(arg, "-lang="):
+			lang = strings.TrimPrefix(arg, "-lang=")
+		case strings.HasPrefix(arg, "--lang="):
+			lang = strings.TrimPrefix(arg, "--lang=")
+		}
+	}
+	return lang
+}
+
 func main() {
+	if lang := langFromArgs(os.Args[1:]); lang != "" {
+		applang.Set(lang)
+	}
 	if len(os.Args) > 1 && os.Args[1] == "batch" {
 		if err := runBatch(os.Args[2:]); err != nil {
-			fmt.Fprintln(os.Stderr, "errore:", err)
+			fmt.Fprintln(os.Stderr, t("errore:", "error:"), err)
 			os.Exit(1)
 		}
 		return
 	}
 	if err := runSingle(os.Args[1:]); err != nil {
-		fmt.Fprintln(os.Stderr, "errore:", err)
+		fmt.Fprintln(os.Stderr, t("errore:", "error:"), err)
 		os.Exit(1)
 	}
 }
@@ -46,25 +75,25 @@ type styleFlags struct {
 func bindStyle(fs *flag.FlagSet, sf *styleFlags) {
 	st := &sf.style
 	*st = qr.DefaultStyle()
-	fs.StringVar(&st.ModuleShape, "shape", st.ModuleShape, "forma moduli: square, rounded, dot, classy, diamond, star, plus, triangle, hexagon, squircle, cross, leaf, shield, cut, extra, octagon, notch, burst")
-	fs.StringVar(&st.EyeFrame, "eye-frame", st.EyeFrame, "forma cornice occhi")
-	fs.StringVar(&st.EyeBall, "eye-ball", st.EyeBall, "forma pupilla")
-	fs.Func("fg", "colore moduli (#RRGGBB)", func(v string) error { st.FG = qr.Color(v); return nil })
-	fs.Func("bg", "colore sfondo (#RRGGBB)", func(v string) error { st.BG = qr.Color(v); return nil })
-	fs.StringVar(&st.ECC, "ecc", st.ECC, "correzione errori: L, M, Q, H")
-	fs.Float64Var(&st.ModuleGap, "gap", st.ModuleGap, "spazio tra i moduli (0..0.3)")
-	fs.Float64Var(&st.ModuleRadius, "radius", st.ModuleRadius, "arrotondamento moduli (0..0.5)")
-	fs.Float64Var(&st.ModuleScale, "scale", st.ModuleScale, "dimensione moduli (0.55..1)")
-	fs.Float64Var(&st.ModuleJitter, "jitter", st.ModuleJitter, "irregolarità artistica (0..0.2)")
-	fs.BoolVar(&st.Connected, "connected", false, "unisci i moduli vicini")
-	fs.Float64Var(&st.EyeThickness, "eye-thickness", st.EyeThickness, "spessore cornice occhi (0.9..1.1)")
-	fs.IntVar(&st.QuietZone, "quiet", st.QuietZone, "zona di silenzio in moduli")
-	fs.BoolVar(&st.Transparent, "transparent", false, "sfondo trasparente (PNG/SVG)")
-	fs.BoolVar(&st.Dither, "dither", false, "dithering deterministico nella conversione a 8 bit")
-	fs.StringVar(&st.Gradient.Type, "gradient-type", st.Gradient.Type, "gradiente moduli: linear, radial, conic, repeating-linear, repeating-radial")
-	fs.Float64Var(&st.Gradient.Angle, "gradient-angle", st.Gradient.Angle, "angolo del gradiente (0..360)")
-	fs.Float64Var(&st.Gradient.Repeat, "gradient-repeat", st.Gradient.Repeat, "ripetizioni dei gradienti repeating (1..16)")
-	fs.Func("gradient", "colori del gradiente separati da virgola (#RRGGBB,#RRGGBB[,...])", func(v string) error {
+	fs.StringVar(&st.ModuleShape, "shape", st.ModuleShape, t("forma moduli: square, rounded, dot, classy, diamond, star, plus, triangle, hexagon, squircle, cross, leaf, shield, cut, extra, octagon, notch, burst", "module shape: square, rounded, dot, classy, diamond, star, plus, triangle, hexagon, squircle, cross, leaf, shield, cut, extra, octagon, notch, burst"))
+	fs.StringVar(&st.EyeFrame, "eye-frame", st.EyeFrame, t("forma cornice occhi", "eye frame shape"))
+	fs.StringVar(&st.EyeBall, "eye-ball", st.EyeBall, t("forma pupilla", "pupil shape"))
+	fs.Func("fg", t("colore moduli (#RRGGBB)", "module color (#RRGGBB)"), func(v string) error { st.FG = qr.Color(v); return nil })
+	fs.Func("bg", t("colore sfondo (#RRGGBB)", "background color (#RRGGBB)"), func(v string) error { st.BG = qr.Color(v); return nil })
+	fs.StringVar(&st.ECC, "ecc", st.ECC, t("correzione errori: L, M, Q, H", "error correction: L, M, Q, H"))
+	fs.Float64Var(&st.ModuleGap, "gap", st.ModuleGap, t("spazio tra i moduli (0..0.3)", "module spacing (0..0.3)"))
+	fs.Float64Var(&st.ModuleRadius, "radius", st.ModuleRadius, t("arrotondamento moduli (0..0.5)", "module corner radius (0..0.5)"))
+	fs.Float64Var(&st.ModuleScale, "scale", st.ModuleScale, t("dimensione moduli (0.55..1)", "module size (0.55..1)"))
+	fs.Float64Var(&st.ModuleJitter, "jitter", st.ModuleJitter, t("irregolarità artistica (0..0.2)", "artistic irregularity (0..0.2)"))
+	fs.BoolVar(&st.Connected, "connected", false, t("unisci i moduli vicini", "merge adjacent modules"))
+	fs.Float64Var(&st.EyeThickness, "eye-thickness", st.EyeThickness, t("spessore cornice occhi (0.9..1.1)", "eye frame thickness (0.9..1.1)"))
+	fs.IntVar(&st.QuietZone, "quiet", st.QuietZone, t("zona di silenzio in moduli", "quiet zone in modules"))
+	fs.BoolVar(&st.Transparent, "transparent", false, t("sfondo trasparente (PNG/SVG)", "transparent background (PNG/SVG)"))
+	fs.BoolVar(&st.Dither, "dither", false, t("dithering deterministico nella conversione a 8 bit", "deterministic dithering in 8-bit conversion"))
+	fs.StringVar(&st.Gradient.Type, "gradient-type", st.Gradient.Type, t("gradiente moduli: linear, radial, conic, repeating-linear, repeating-radial", "module gradient: linear, radial, conic, repeating-linear, repeating-radial"))
+	fs.Float64Var(&st.Gradient.Angle, "gradient-angle", st.Gradient.Angle, t("angolo del gradiente (0..360)", "gradient angle (0..360)"))
+	fs.Float64Var(&st.Gradient.Repeat, "gradient-repeat", st.Gradient.Repeat, t("ripetizioni dei gradienti repeating (1..16)", "repeating gradient repeats (1..16)"))
+	fs.Func("gradient", t("colori del gradiente separati da virgola (#RRGGBB,#RRGGBB[,...])", "comma-separated gradient colors (#RRGGBB,#RRGGBB[,...])"), func(v string) error {
 		stops := []qr.GradientStop{}
 		parts := strings.Split(v, ",")
 		for i, part := range parts {
@@ -79,46 +108,46 @@ func bindStyle(fs *flag.FlagSet, sf *styleFlags) {
 			stops = append(stops, qr.GradientStop{Offset: off, Color: qr.Color(part)})
 		}
 		if len(stops) < 2 {
-			return fmt.Errorf("servono almeno due colori")
+			return errors.New(t("servono almeno due colori", "at least two colors are required"))
 		}
 		st.Gradient.Enabled = true
 		st.Gradient.Stops = stops
 		return nil
 	})
-	fs.StringVar(&st.Frame.Text, "frame", st.Frame.Text, "testo della cornice")
-	fs.StringVar(&st.Frame.Subtitle, "subtitle", st.Frame.Subtitle, "sottotitolo della cornice")
-	fs.StringVar(&st.Frame.Position, "frame-position", st.Frame.Position, "posizione cornice: top, bottom")
-	fs.StringVar(&st.Frame.Font, "frame-font", st.Frame.Font, "carattere cornice: sans, mono, italic")
-	fs.StringVar(&st.Frame.Align, "frame-align", st.Frame.Align, "allineamento cornice: left, center, right")
-	fs.StringVar(&st.CanvasShape, "canvas", st.CanvasShape, "forma scheda: square, rounded, circle, squircle, arch, ticket, hexagon")
-	fs.Float64Var(&st.CanvasRadius, "canvas-radius", st.CanvasRadius, "angoli della scheda (0..0.5)")
-	fs.BoolVar(&st.Border.Enabled, "border", false, "bordo lungo il contorno della scheda")
-	fs.Float64Var(&st.Border.Width, "border-width", st.Border.Width, "spessore del bordo in moduli")
-	fs.Func("border-color", "colore del bordo (#RRGGBB)", func(v string) error { st.Border.Color = qr.Color(v); return nil })
-	fs.BoolVar(&st.Border.Dashed, "border-dashed", false, "bordo tratteggiato")
-	fs.BoolVar(&st.Shadow.Enabled, "shadow", false, "ombra esterna della scheda")
-	fs.Func("shadow-color", "colore dell'ombra (#RRGGBB)", func(v string) error { st.Shadow.Color = qr.Color(v); return nil })
-	fs.Float64Var(&st.Shadow.Opacity, "shadow-opacity", st.Shadow.Opacity, "opacità dell'ombra (0..0.7)")
-	fs.Float64Var(&st.Shadow.Blur, "shadow-blur", st.Shadow.Blur, "sfocatura dell'ombra")
-	fs.Float64Var(&st.Shadow.OffsetY, "shadow-offset", st.Shadow.OffsetY, "scostamento verticale dell'ombra")
+	fs.StringVar(&st.Frame.Text, "frame", st.Frame.Text, t("testo della cornice", "frame text"))
+	fs.StringVar(&st.Frame.Subtitle, "subtitle", st.Frame.Subtitle, t("sottotitolo della cornice", "frame subtitle"))
+	fs.StringVar(&st.Frame.Position, "frame-position", st.Frame.Position, t("posizione cornice: top, bottom", "frame position: top, bottom"))
+	fs.StringVar(&st.Frame.Font, "frame-font", st.Frame.Font, t("carattere cornice: sans, mono, italic", "frame font: sans, mono, italic"))
+	fs.StringVar(&st.Frame.Align, "frame-align", st.Frame.Align, t("allineamento cornice: left, center, right", "frame alignment: left, center, right"))
+	fs.StringVar(&st.CanvasShape, "canvas", st.CanvasShape, t("forma scheda: square, rounded, circle, squircle, arch, ticket, hexagon", "card shape: square, rounded, circle, squircle, arch, ticket, hexagon"))
+	fs.Float64Var(&st.CanvasRadius, "canvas-radius", st.CanvasRadius, t("angoli della scheda (0..0.5)", "card corners (0..0.5)"))
+	fs.BoolVar(&st.Border.Enabled, "border", false, t("bordo lungo il contorno della scheda", "border along the card outline"))
+	fs.Float64Var(&st.Border.Width, "border-width", st.Border.Width, t("spessore del bordo in moduli", "border width in modules"))
+	fs.Func("border-color", t("colore del bordo (#RRGGBB)", "border color (#RRGGBB)"), func(v string) error { st.Border.Color = qr.Color(v); return nil })
+	fs.BoolVar(&st.Border.Dashed, "border-dashed", false, t("bordo tratteggiato", "dashed border"))
+	fs.BoolVar(&st.Shadow.Enabled, "shadow", false, t("ombra esterna della scheda", "outer card shadow"))
+	fs.Func("shadow-color", t("colore dell'ombra (#RRGGBB)", "shadow color (#RRGGBB)"), func(v string) error { st.Shadow.Color = qr.Color(v); return nil })
+	fs.Float64Var(&st.Shadow.Opacity, "shadow-opacity", st.Shadow.Opacity, t("opacità dell'ombra (0..0.7)", "shadow opacity (0..0.7)"))
+	fs.Float64Var(&st.Shadow.Blur, "shadow-blur", st.Shadow.Blur, t("sfocatura dell'ombra", "shadow blur"))
+	fs.Float64Var(&st.Shadow.OffsetY, "shadow-offset", st.Shadow.OffsetY, t("scostamento verticale dell'ombra", "vertical shadow offset"))
 
 	// Motore creativo.
-	fs.BoolVar(&st.Creative.Enabled, "creative", false, "attiva il Motore creativo")
-	fs.BoolVar(&st.Creative.Enabled, "pixel", false, "deprecato: usa -creative")
-	fs.Int64Var(&st.Creative.Seed, "creative-seed", st.Creative.Seed, "seme deterministico del Motore creativo")
-	fs.Int64Var(&st.Creative.Seed, "pixel-seed", st.Creative.Seed, "deprecato: usa -creative-seed")
-	fs.StringVar(&st.Creative.Texture.Type, "texture", st.Creative.Texture.Type, "texture: none, noise, dots, stripes, checker, grid, halftone, waves, bricks, scanlines, speckle, rings, image")
-	fs.Func("texture-color", "colore della texture (#RRGGBB)", func(v string) error { st.Creative.Texture.Color = qr.Color(v); return nil })
-	fs.Float64Var(&st.Creative.Texture.Opacity, "texture-opacity", st.Creative.Texture.Opacity, "opacità texture (0..1)")
-	fs.Float64Var(&st.Creative.Texture.Scale, "texture-scale", st.Creative.Texture.Scale, "scala texture (0.25..8)")
-	fs.StringVar(&st.Creative.Texture.Blend, "texture-blend", st.Creative.Texture.Blend, "fusione: over, multiply, screen, overlay, softlight")
-	fs.StringVar(&st.Creative.Effect.Type, "effect", st.Creative.Effect.Type, "effetto: none, emboss, engrave, bevel, gloss, innerGlow, outerGlow, neon, innerShadow, outline, shadow")
-	fs.Func("effect-color", "colore dell'effetto (#RRGGBB)", func(v string) error { st.Creative.Effect.Color = qr.Color(v); return nil })
-	fs.Float64Var(&st.Creative.Effect.Strength, "effect-strength", st.Creative.Effect.Strength, "intensità effetto (0..1)")
-	fs.Float64Var(&st.Creative.Effect.Radius, "effect-radius", st.Creative.Effect.Radius, "raggio effetto (0.01..1)")
-	fs.Float64Var(&st.Creative.Effect.Angle, "effect-angle", st.Creative.Effect.Angle, "direzione della luce (0..360)")
-	fs.Float64Var(&st.Creative.ShapeMix, "shape-mix", st.Creative.ShapeMix, "mix di forme alternative (0..1)")
-	fs.Func("alt-shapes", "forme alternative separate da virgola", func(v string) error {
+	fs.BoolVar(&st.Creative.Enabled, "creative", false, t("attiva il Motore creativo", "enable the creative engine"))
+	fs.BoolVar(&st.Creative.Enabled, "pixel", false, t("deprecato: usa -creative", "deprecated: use -creative"))
+	fs.Int64Var(&st.Creative.Seed, "creative-seed", st.Creative.Seed, t("seme deterministico del Motore creativo", "deterministic creative engine seed"))
+	fs.Int64Var(&st.Creative.Seed, "pixel-seed", st.Creative.Seed, t("deprecato: usa -creative-seed", "deprecated: use -creative-seed"))
+	fs.StringVar(&st.Creative.Texture.Type, "texture", st.Creative.Texture.Type, t("texture: none, noise, dots, stripes, checker, grid, halftone, waves, bricks, scanlines, speckle, rings, image", "texture: none, noise, dots, stripes, checker, grid, halftone, waves, bricks, scanlines, speckle, rings, image"))
+	fs.Func("texture-color", t("colore della texture (#RRGGBB)", "texture color (#RRGGBB)"), func(v string) error { st.Creative.Texture.Color = qr.Color(v); return nil })
+	fs.Float64Var(&st.Creative.Texture.Opacity, "texture-opacity", st.Creative.Texture.Opacity, t("opacità texture (0..1)", "texture opacity (0..1)"))
+	fs.Float64Var(&st.Creative.Texture.Scale, "texture-scale", st.Creative.Texture.Scale, t("scala texture (0.25..8)", "texture scale (0.25..8)"))
+	fs.StringVar(&st.Creative.Texture.Blend, "texture-blend", st.Creative.Texture.Blend, t("fusione: over, multiply, screen, overlay, softlight", "blend: over, multiply, screen, overlay, softlight"))
+	fs.StringVar(&st.Creative.Effect.Type, "effect", st.Creative.Effect.Type, t("effetto: none, emboss, engrave, bevel, gloss, innerGlow, outerGlow, neon, innerShadow, outline, shadow", "effect: none, emboss, engrave, bevel, gloss, innerGlow, outerGlow, neon, innerShadow, outline, shadow"))
+	fs.Func("effect-color", t("colore dell'effetto (#RRGGBB)", "effect color (#RRGGBB)"), func(v string) error { st.Creative.Effect.Color = qr.Color(v); return nil })
+	fs.Float64Var(&st.Creative.Effect.Strength, "effect-strength", st.Creative.Effect.Strength, t("intensità effetto (0..1)", "effect strength (0..1)"))
+	fs.Float64Var(&st.Creative.Effect.Radius, "effect-radius", st.Creative.Effect.Radius, t("raggio effetto (0.01..1)", "effect radius (0.01..1)"))
+	fs.Float64Var(&st.Creative.Effect.Angle, "effect-angle", st.Creative.Effect.Angle, t("direzione della luce (0..360)", "light direction (0..360)"))
+	fs.Float64Var(&st.Creative.ShapeMix, "shape-mix", st.Creative.ShapeMix, t("mix di forme alternative (0..1)", "alternative shape mix (0..1)"))
+	fs.Func("alt-shapes", t("forme alternative separate da virgola", "comma-separated alternative shapes"), func(v string) error {
 		st.Creative.AltShapes = nil
 		for _, s := range strings.Split(v, ",") {
 			if s = strings.TrimSpace(s); s != "" {
@@ -127,25 +156,25 @@ func bindStyle(fs *flag.FlagSet, sf *styleFlags) {
 		}
 		return nil
 	})
-	fs.Float64Var(&st.Creative.ColorJitter, "color-jitter", st.Creative.ColorJitter, "variazione colore (0..1)")
-	fs.Float64Var(&st.Creative.ScaleJitter, "scale-jitter", st.Creative.ScaleJitter, "variazione dimensione (0..0.6)")
-	fs.Float64Var(&st.Creative.RotationJitter, "rotation-jitter", st.Creative.RotationJitter, "variazione rotazione in gradi (0..180)")
-	fs.IntVar(&st.Creative.Pixelate, "pixelate", st.Creative.Pixelate, "pixelatura dei moduli (0..12)")
-	fs.Float64Var(&st.Creative.Contrast, "creative-contrast", st.Creative.Contrast, "contrasto locale (0.5..2)")
-	fs.Float64Var(&st.Creative.Contrast, "pixel-contrast", st.Creative.Contrast, "deprecato: usa -creative-contrast")
-	fs.Float64Var(&st.Creative.Brightness, "creative-brightness", st.Creative.Brightness, "luminosità locale (-0.5..0.5)")
-	fs.Float64Var(&st.Creative.Brightness, "pixel-brightness", st.Creative.Brightness, "deprecato: usa -creative-brightness")
-	fs.BoolVar(&st.Creative.SafeMode, "creative-safe", st.Creative.SafeMode, "limita texture, effetti e variazioni per proteggere la leggibilità")
-	fs.BoolVar(&st.Creative.SafeMode, "pixel-safe", st.Creative.SafeMode, "deprecato: usa -creative-safe")
+	fs.Float64Var(&st.Creative.ColorJitter, "color-jitter", st.Creative.ColorJitter, t("variazione colore (0..1)", "color variation (0..1)"))
+	fs.Float64Var(&st.Creative.ScaleJitter, "scale-jitter", st.Creative.ScaleJitter, t("variazione dimensione (0..0.6)", "size variation (0..0.6)"))
+	fs.Float64Var(&st.Creative.RotationJitter, "rotation-jitter", st.Creative.RotationJitter, t("variazione rotazione in gradi (0..180)", "rotation variation in degrees (0..180)"))
+	fs.IntVar(&st.Creative.Pixelate, "pixelate", st.Creative.Pixelate, t("pixelatura dei moduli (0..12)", "module pixelation (0..12)"))
+	fs.Float64Var(&st.Creative.Contrast, "creative-contrast", st.Creative.Contrast, t("contrasto locale (0.5..2)", "local contrast (0.5..2)"))
+	fs.Float64Var(&st.Creative.Contrast, "pixel-contrast", st.Creative.Contrast, t("deprecato: usa -creative-contrast", "deprecated: use -creative-contrast"))
+	fs.Float64Var(&st.Creative.Brightness, "creative-brightness", st.Creative.Brightness, t("luminosità locale (-0.5..0.5)", "local brightness (-0.5..0.5)"))
+	fs.Float64Var(&st.Creative.Brightness, "pixel-brightness", st.Creative.Brightness, t("deprecato: usa -creative-brightness", "deprecated: use -creative-brightness"))
+	fs.BoolVar(&st.Creative.SafeMode, "creative-safe", st.Creative.SafeMode, t("limita texture, effetti e variazioni per proteggere la leggibilità", "limit textures, effects and variations to protect readability"))
+	fs.BoolVar(&st.Creative.SafeMode, "pixel-safe", st.Creative.SafeMode, t("deprecato: usa -creative-safe", "deprecated: use -creative-safe"))
 }
 
 func runSingle(args []string) error {
 	fs := flag.NewFlagSet("qrcody-cli", flag.ContinueOnError)
 	fs.SetOutput(os.Stderr)
 	fs.Usage = func() {
-		fmt.Fprintln(os.Stderr, "Uso: qrcody-cli [opzioni] <contenuto>")
-		fmt.Fprintln(os.Stderr, "     qrcody-cli batch [opzioni]")
-		fmt.Fprintln(os.Stderr, "\nOpzioni:")
+		fmt.Fprintln(os.Stderr, t("Uso: qrcody-cli [opzioni] <contenuto>", "Usage: qrcody-cli [options] <content>"))
+		fmt.Fprintln(os.Stderr, t("     qrcody-cli batch [opzioni]", "     qrcody-cli batch [options]"))
+		fmt.Fprintln(os.Stderr, t("\nOpzioni:", "\nOptions:"))
 		fs.PrintDefaults()
 	}
 	var (
@@ -171,35 +200,38 @@ func runSingle(args []string) error {
 		calibReport string
 		templateID  string
 		engineStats bool
+		lang        string
 	)
 	sf := &styleFlags{}
 	bindStyle(fs, sf)
-	fs.StringVar(&content, "content", "", "contenuto da codificare (alternativa all'argomento)")
-	fs.StringVar(&out, "o", "qrcode.png", "file di destinazione")
-	fs.StringVar(&format, "format", "", "svg, png, pdf, jpg, tiff (dedotto da -o)")
-	fs.IntVar(&size, "size", 1024, "lato in pixel per PNG/JPG/TIFF")
-	fs.Float64Var(&mm, "mm", 0, "larghezza di stampa in millimetri")
-	fs.IntVar(&dpi, "dpi", 300, "DPI per il calcolo in millimetri")
-	fs.StringVar(&logoPath, "logo", "", "immagine da inserire al centro")
-	fs.StringVar(&maskPath, "mask", "", "maschera PNG in scala di grigi per il Motore creativo")
-	fs.BoolVar(&verify, "verify", false, "verifica con i profili fotocamera e blocca l'export se non leggibile")
-	fs.StringVar(&verifyLevel, "verify-level", "normal", "severità della verifica: relaxed, normal o strict")
-	fs.BoolVar(&margins, "margins", false, "stima larghezza minima, qualità JPEG minima e dimensione di stampa consigliata")
-	fs.StringVar(&reportPath, "report", "", "scrive un report diagnostico JSON (usa - per stdout)")
-	fs.IntVar(&perPage, "pdf-per-page", 4, "QR per pagina nel PDF (1,2,4,6,9,12,16,24)")
-	fs.StringVar(&pageSize, "pdf-page", "A4", "formato pagina PDF: A4, A3, A5, Letter, Legal")
-	fs.BoolVar(&pdfLabel, "pdf-labels", true, "didascalia sotto i QR nel PDF")
-	fs.BoolVar(&pdfCrop, "pdf-crop", true, "segni di taglio nel PDF")
-	fs.StringVar(&pdfTitle, "pdf-title", "", "titolo del documento PDF")
-	fs.BoolVar(&pdfVector, "pdf-vector", true, "PDF vettoriale quando lo stile lo consente")
-	fs.StringVar(&calibrate, "calibrate", "", "calibra su foto reali: file o cartella di immagini")
-	fs.StringVar(&calibReport, "calibrate-report", "", "scrive il report di calibrazione JSON (usa - per stdout)")
-	fs.StringVar(&templateID, "template", "", "modello di settore (es. ristorante): imposta contenuto e stile")
-	fs.BoolVar(&engineStats, "engine-stats", false, "stampa i tempi degli stage del motore grafico")
+	fs.StringVar(&lang, "lang", applang.Current(), t("lingua dei messaggi: it, en", "message language: it, en"))
+	fs.StringVar(&content, "content", "", t("contenuto da codificare (alternativa all'argomento)", "content to encode (alternative to the argument)"))
+	fs.StringVar(&out, "o", "qrcode.png", t("file di destinazione", "destination file"))
+	fs.StringVar(&format, "format", "", t("svg, png, pdf, jpg, tiff (dedotto da -o)", "svg, png, pdf, jpg, tiff (inferred from -o)"))
+	fs.IntVar(&size, "size", 1024, t("lato in pixel per PNG/JPG/TIFF", "pixel side for PNG/JPG/TIFF"))
+	fs.Float64Var(&mm, "mm", 0, t("larghezza di stampa in millimetri", "print width in millimeters"))
+	fs.IntVar(&dpi, "dpi", 300, t("DPI per il calcolo in millimetri", "DPI for millimeter calculation"))
+	fs.StringVar(&logoPath, "logo", "", t("immagine da inserire al centro", "image to place in the center"))
+	fs.StringVar(&maskPath, "mask", "", t("maschera PNG in scala di grigi per il Motore creativo", "grayscale PNG mask for the creative engine"))
+	fs.BoolVar(&verify, "verify", false, t("verifica con i profili fotocamera e blocca l'export se non leggibile", "check with camera profiles and block export if unreadable"))
+	fs.StringVar(&verifyLevel, "verify-level", "normal", t("severità della verifica: relaxed, normal o strict", "check severity: relaxed, normal or strict"))
+	fs.BoolVar(&margins, "margins", false, t("stima larghezza minima, qualità JPEG minima e dimensione di stampa consigliata", "estimate minimum width, minimum JPEG quality and recommended print size"))
+	fs.StringVar(&reportPath, "report", "", t("scrive un report diagnostico JSON (usa - per stdout)", "write a JSON diagnostic report (use - for stdout)"))
+	fs.IntVar(&perPage, "pdf-per-page", 4, t("QR per pagina nel PDF (1,2,4,6,9,12,16,24)", "QR codes per PDF page (1,2,4,6,9,12,16,24)"))
+	fs.StringVar(&pageSize, "pdf-page", "A4", t("formato pagina PDF: A4, A3, A5, Letter, Legal", "PDF page size: A4, A3, A5, Letter, Legal"))
+	fs.BoolVar(&pdfLabel, "pdf-labels", true, t("didascalia sotto i QR nel PDF", "caption below the QR codes in the PDF"))
+	fs.BoolVar(&pdfCrop, "pdf-crop", true, t("segni di taglio nel PDF", "crop marks in the PDF"))
+	fs.StringVar(&pdfTitle, "pdf-title", "", t("titolo del documento PDF", "PDF document title"))
+	fs.BoolVar(&pdfVector, "pdf-vector", true, t("PDF vettoriale quando lo stile lo consente", "vector PDF when the style allows it"))
+	fs.StringVar(&calibrate, "calibrate", "", t("calibra su foto reali: file o cartella di immagini", "calibrate on real photos: image file or folder"))
+	fs.StringVar(&calibReport, "calibrate-report", "", t("scrive il report di calibrazione JSON (usa - per stdout)", "write the JSON calibration report (use - for stdout)"))
+	fs.StringVar(&templateID, "template", "", t("modello di settore (es. ristorante): imposta contenuto e stile", "industry template (e.g. restaurant): sets content and style"))
+	fs.BoolVar(&engineStats, "engine-stats", false, t("stampa i tempi degli stage del motore grafico", "print graphics engine stage timings"))
 
 	if err := fs.Parse(args); err != nil {
 		return err
 	}
+	applang.Set(lang)
 	if calibrate != "" {
 		return runCalibration(calibrate, calibReport)
 	}
@@ -211,7 +243,7 @@ func runSingle(args []string) error {
 	if templateID != "" {
 		tpl, ok := qr.IndustryTemplateByID(templateID)
 		if !ok {
-			return fmt.Errorf("modello sconosciuto: %s", templateID)
+			return fmt.Errorf(t("modello sconosciuto: %s", "unknown template: %s"), templateID)
 		}
 		if payload == "" {
 			payload, _ = tpl.Content.Payload()
@@ -220,7 +252,7 @@ func runSingle(args []string) error {
 	}
 	if payload == "" {
 		fs.Usage()
-		return errors.New("specifica un contenuto da codificare")
+		return errors.New(t("specifica un contenuto da codificare", "specify content to encode"))
 	}
 
 	st := sf.style
@@ -228,7 +260,7 @@ func runSingle(args []string) error {
 		if reflect.DeepEqual(sf.style, qr.DefaultStyle()) {
 			st = *templateStyle
 		} else {
-			fmt.Fprintln(os.Stderr, "nota: il modello imposta lo stile solo se non usi altri flag di stile")
+			fmt.Fprintln(os.Stderr, t("nota: il modello imposta lo stile solo se non usi altri flag di stile", "note: the template sets the style only when no other style flags are used"))
 		}
 	}
 	if logoPath != "" {
@@ -269,7 +301,7 @@ func runSingle(args []string) error {
 		if tiles < 1 {
 			tiles = 1
 		}
-		fmt.Fprintf(os.Stderr, "motore: %dx%d px, supersampling %dx, %d core, %d tile, %.1f ms, %d moduli\n",
+		fmt.Fprintf(os.Stderr, t("motore: %dx%d px, supersampling %dx, %d core, %d tile, %.1f ms, %d moduli\n", "engine: %dx%d px, supersampling %dx, %d core, %d tile, %.1f ms, %d modules\n"),
 			profile.Width, profile.Height, profile.Supersample, profile.Workers, tiles,
 			profile.TotalMillis, profile.Modules)
 		for _, stage := range profile.Stages {
@@ -280,8 +312,8 @@ func runSingle(args []string) error {
 		if cacheTotal > 0 {
 			cacheRate = int(profile.CacheHits * 100 / cacheTotal)
 		}
-		fmt.Fprintf(os.Stderr, "  %-10s %.1f MB in %d allocazioni, cache %d%% (%d hit, %d miss)\n",
-			"memoria", float64(profile.AllocBytes)/(1<<20), profile.Allocations, cacheRate,
+		fmt.Fprintf(os.Stderr, t("  %-10s %.1f MB in %d allocazioni, cache %d%% (%d hit, %d miss)\n", "  %-10s %.1f MB in %d allocations, cache %d%% (%d hit, %d miss)\n"),
+			t("memoria", "memory"), float64(profile.AllocBytes)/(1<<20), profile.Allocations, cacheRate,
 			profile.CacheHits, profile.CacheMisses)
 		for _, warning := range profile.Warnings {
 			fmt.Fprintf(os.Stderr, "  warning: %s\n", warning)
@@ -294,9 +326,9 @@ func runSingle(args []string) error {
 			return err
 		}
 		if !report.OK {
-			fmt.Fprintln(os.Stderr, "margini: il codice non è leggibile con la degradazione di riferimento")
+			fmt.Fprintln(os.Stderr, t("margini: il codice non è leggibile con la degradazione di riferimento", "margins: the code is not readable with the reference degradation"))
 		} else {
-			fmt.Fprintf(os.Stderr, "margini: minimo %d px (%.1f px/modulo), consigliato %d px (%.1f mm a 300 DPI), JPEG >= %d, riduzione max %d%%\n",
+			fmt.Fprintf(os.Stderr, t("margini: minimo %d px (%.1f px/modulo), consigliato %d px (%.1f mm a 300 DPI), JPEG >= %d, riduzione max %d%%\n", "margins: minimum %d px (%.1f px/module), recommended %d px (%.1f mm at 300 DPI), JPEG >= %d, max reduction %d%%\n"),
 				report.MinWidth, report.MinModulePx, report.ComfortWidth, report.ComfortPrintMM, report.MinJPEG, report.Shrink)
 		}
 		for _, note := range report.Notes {
@@ -331,9 +363,9 @@ func runSingle(args []string) error {
 			if err := os.WriteFile(reportPath, data, 0o644); err != nil {
 				return err
 			}
-			fmt.Fprintf(os.Stderr, "report: %s (%d byte)\n", reportPath, len(data))
+			fmt.Fprintf(os.Stderr, t("report: %s (%d byte)\n", "report: %s (%d bytes)\n"), reportPath, len(data))
 		}
-		fmt.Fprintf(os.Stderr, "diagnostica: %s\n", diagnostics.Summary)
+		fmt.Fprintf(os.Stderr, t("diagnostica: %s\n", "diagnostics: %s\n"), diagnostics.Summary)
 	}
 
 	if verify {
@@ -346,9 +378,9 @@ func runSingle(args []string) error {
 				return err
 			}
 		}
-		fmt.Fprintf(os.Stderr, "verifica fotocamera: %s (%d ms)\n", camera.Summary(), camera.Millis)
+		fmt.Fprintf(os.Stderr, t("verifica fotocamera: %s (%d ms)\n", "camera check: %s (%d ms)\n"), camera.Summary(), camera.Millis)
 		if !camera.OK {
-			return fmt.Errorf("il codice non supera la verifica fotocamera (punteggio %d): %s", camera.Score, strings.Join(camera.Warnings, "; "))
+			return fmt.Errorf(t("il codice non supera la verifica fotocamera (punteggio %d): %s", "the code does not pass the camera check (score %d): %s"), camera.Score, strings.Join(camera.Warnings, "; "))
 		}
 	}
 
@@ -385,7 +417,7 @@ func runSingle(args []string) error {
 			CropMarks: pdfCrop, Title: pdfTitle, DPI: dpi, Vector: pdfVector,
 		})
 	default:
-		return fmt.Errorf("formato non supportato: %s", format)
+		return fmt.Errorf(t("formato non supportato: %s", "unsupported format: %s"), format)
 	}
 	if err != nil {
 		return err
@@ -427,8 +459,8 @@ func runCalibration(target, reportPath string) error {
 			return err
 		}
 	}
-	fmt.Printf("calibrazione: %s\n", report.Summary)
-	fmt.Printf("severità consigliata: %s\n", report.SuggestedLevel)
+	fmt.Printf(t("calibrazione: %s\n", "calibration: %s\n"), report.Summary)
+	fmt.Printf(t("severità consigliata: %s\n", "recommended severity: %s\n"), report.SuggestedLevel)
 	for _, note := range report.Notes {
 		fmt.Printf("  - %s\n", note)
 	}
@@ -449,24 +481,27 @@ func runBatch(args []string) error {
 		verify      bool
 		verifyLevel string
 		perPage     int
+		lang        string
 	)
 	sf := &styleFlags{}
 	bindStyle(fs, sf)
-	fs.StringVar(&csvPath, "csv", "", "file CSV di input")
-	fs.StringVar(&out, "o", "qrcody-batch.zip", "file di output (ZIP o PDF)")
+	fs.StringVar(&lang, "lang", applang.Current(), t("lingua dei messaggi: it, en", "message language: it, en"))
+	fs.StringVar(&csvPath, "csv", "", t("file CSV di input", "input CSV file"))
+	fs.StringVar(&out, "o", "qrcody-batch.zip", t("file di output (ZIP o PDF)", "output file (ZIP or PDF)"))
 	fs.StringVar(&format, "format", "both", "both, png, svg, jpg, pdf")
-	fs.IntVar(&size, "size", 1024, "lato PNG in pixel")
-	fs.StringVar(&column, "column", "content", "colonna con il contenuto")
-	fs.StringVar(&pattern, "pattern", "", "nome file, con variabili {{colonna}}")
-	fs.BoolVar(&resume, "resume", false, "salta i file già generati")
-	fs.BoolVar(&verify, "verify", false, "verifica ogni riga con i profili fotocamera e scarta quelle illeggibili")
-	fs.StringVar(&verifyLevel, "verify-level", "normal", "severità della verifica: relaxed, normal o strict")
-	fs.IntVar(&perPage, "pdf-per-page", 4, "QR per pagina nel PDF")
+	fs.IntVar(&size, "size", 1024, t("lato PNG in pixel", "PNG side in pixels"))
+	fs.StringVar(&column, "column", "content", t("colonna con il contenuto", "content column"))
+	fs.StringVar(&pattern, "pattern", "", t("nome file, con variabili {{colonna}}", "file name, with {{column}} variables"))
+	fs.BoolVar(&resume, "resume", false, t("salta i file già generati", "skip files already generated"))
+	fs.BoolVar(&verify, "verify", false, t("verifica ogni riga con i profili fotocamera e scarta quelle illeggibili", "check every row with camera profiles and skip unreadable ones"))
+	fs.StringVar(&verifyLevel, "verify-level", "normal", t("severità della verifica: relaxed, normal o strict", "check severity: relaxed, normal or strict"))
+	fs.IntVar(&perPage, "pdf-per-page", 4, t("QR per pagina nel PDF", "QR codes per PDF page"))
 	if err := fs.Parse(args); err != nil {
 		return err
 	}
+	applang.Set(lang)
 	if csvPath == "" {
-		return errors.New("specifica il file CSV con -csv")
+		return errors.New(t("specifica il file CSV con -csv", "specify the CSV file with -csv"))
 	}
 	if format == "pdf" && !strings.HasSuffix(strings.ToLower(out), ".pdf") {
 		out = strings.TrimSuffix(out, filepath.Ext(out)) + ".pdf"
@@ -513,9 +548,9 @@ func runBatch(args []string) error {
 		return err
 	}
 	fmt.Fprintf(os.Stderr, "\r")
-	fmt.Printf("%s · %d riusciti, %d falliti, %d saltati\n", out, report.Succeeded, report.Failed, report.Skipped)
+	fmt.Printf(t("%s · %d riusciti, %d falliti, %d saltati\n", "%s · %d succeeded, %d failed, %d skipped\n"), out, report.Succeeded, report.Failed, report.Skipped)
 	if report.Failed > 0 {
-		return fmt.Errorf("%d righe non valide: controlla report.csv", report.Failed)
+		return fmt.Errorf(t("%d righe non valide: controlla report.csv", "%d invalid rows: check report.csv"), report.Failed)
 	}
 	return nil
 }
@@ -552,11 +587,11 @@ func readLogo(path string) (string, error) {
 		return "", err
 	}
 	if len(data) > 2<<20 {
-		return "", errors.New("logo troppo grande (massimo 2 MB)")
+		return "", errors.New(t("logo troppo grande (massimo 2 MB)", "logo too large (max 2 MB)"))
 	}
 	mime := http.DetectContentType(data)
 	if !strings.HasPrefix(mime, "image/") {
-		return "", errors.New("il logo deve essere un'immagine PNG, JPG, GIF o WebP")
+		return "", errors.New(t("il logo deve essere un'immagine PNG, JPG, GIF o WebP", "the logo must be a PNG, JPG, GIF or WebP image"))
 	}
 	return "data:" + mime + ";base64," + base64.StdEncoding.EncodeToString(data), nil
 }

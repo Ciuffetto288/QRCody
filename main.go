@@ -8,6 +8,8 @@ import (
 	"github.com/wailsapp/wails/v2/pkg/options"
 	"github.com/wailsapp/wails/v2/pkg/options/assetserver"
 	"github.com/wailsapp/wails/v2/pkg/options/mac"
+
+	"qrcody/internal/applang"
 )
 
 //go:embed all:frontend/dist
@@ -30,7 +32,7 @@ func main() {
 			TitleBar: mac.TitleBarHiddenInset(),
 			About: &mac.AboutInfo{
 				Title:   "QRcody",
-				Message: "Generatore QR professionale\n\nTutto offline, nessun dato inviato in rete.",
+				Message: applang.T("Generatore QR offline\n\nTutto sul tuo computer, nessun dato inviato in rete.", "Offline QR generator\n\nEverything runs on your computer. No data is sent over the network."),
 			},
 		},
 	})

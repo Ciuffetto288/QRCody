@@ -16,6 +16,7 @@ import (
 
 	"github.com/wailsapp/wails/v2/pkg/runtime"
 
+	"qrcody/internal/applang"
 	"qrcody/internal/batch"
 	"qrcody/internal/project"
 	"qrcody/internal/qr"
@@ -49,6 +50,11 @@ func NewApp() *App {
 
 func (a *App) startup(ctx context.Context) {
 	a.ctx = ctx
+}
+
+// SetLanguage imposta la lingua usata dai testi nativi (dialoghi e filtri).
+func (a *App) SetLanguage(code string) {
+	applang.Set(code)
 }
 
 // ---------- Rendering ----------
@@ -148,12 +154,12 @@ func (a *App) Render(req RenderRequest) RenderResponse {
 	res, err := qr.RenderSVGContext(run, payload, style, size)
 	if err != nil {
 		if gen != a.renderGen.Load() {
-			return RenderResponse{Error: "anteprima annullata"}
+			return RenderResponse{Error: applang.T("anteprima annullata", "preview cancelled")}
 		}
 		return RenderResponse{Error: err.Error()}
 	}
 	if gen != a.renderGen.Load() {
-		return RenderResponse{Error: "anteprima annullata"}
+		return RenderResponse{Error: applang.T("anteprima annullata", "preview cancelled")}
 	}
 	return RenderResponse{
 		SVG:      res.SVG,
@@ -493,7 +499,7 @@ func (a *App) Export(req ExportRequest) ExportResponse {
 		}
 		report, err := qr.CameraCheckLevel(payload, req.Style, verifySize, req.VerifyLevel)
 		if err != nil {
-			return ExportResponse{Error: "verifica fotocamera: " + err.Error()}
+			return ExportResponse{Error: applang.T("verifica fotocamera: ", "camera check: ") + err.Error()}
 		}
 		if !report.OK && !req.Force {
 			return ExportResponse{
@@ -502,7 +508,7 @@ func (a *App) Export(req ExportRequest) ExportResponse {
 				Grade:    report.Grade,
 				Summary:  report.Summary(),
 				Warnings: report.Warnings,
-				Error:    "il codice non supera la verifica fotocamera",
+				Error:    applang.T("il codice non supera la verifica fotocamera", "the code does not pass the camera check"),
 			}
 		}
 	}
@@ -572,15 +578,27 @@ func exportAdvice(payload string, style qr.Style, size int, millimeters float64,
 	var out []string
 	switch {
 	case moduleMM < 0.28:
-		out = append(out, fmt.Sprintf("Moduli molto piccoli (%.2f mm): sotto 0,28 mm la stampa è a rischio", moduleMM))
+		if applang.Current() == "it" {
+			out = append(out, fmt.Sprintf("Moduli molto piccoli (%.2f mm): sotto 0,28 mm la stampa è a rischio", moduleMM))
+		} else {
+			out = append(out, fmt.Sprintf("Very small modules (%.2f mm): below 0.28 mm printing is risky", moduleMM))
+		}
 	case moduleMM < 0.45:
-		out = append(out, fmt.Sprintf("Moduli piccoli (%.2f mm): meglio almeno 0,45 mm", moduleMM))
+		if applang.Current() == "it" {
+			out = append(out, fmt.Sprintf("Moduli piccoli (%.2f mm): meglio almeno 0,45 mm", moduleMM))
+		} else {
+			out = append(out, fmt.Sprintf("Small modules (%.2f mm): at least 0.45 mm is better", moduleMM))
+		}
 	}
 	if m.Version >= 20 {
-		out = append(out, fmt.Sprintf("QR molto denso (versione %d): aumenta la dimensione di stampa", m.Version))
+		if applang.Current() == "it" {
+			out = append(out, fmt.Sprintf("QR molto denso (versione %d): aumenta la dimensione di stampa", m.Version))
+		} else {
+			out = append(out, fmt.Sprintf("Very dense QR (version %d): increase the print size", m.Version))
+		}
 	}
 	if st.Logo.Enabled && st.Logo.Scale > 0.22 {
-		out = append(out, "Logo grande: usa la verifica fotocamera prima della stampa")
+		out = append(out, applang.T("Logo grande: usa la verifica fotocamera prima della stampa", "Large logo: run the camera check before printing"))
 	}
 	return out
 }
@@ -593,7 +611,7 @@ func (a *App) saveDialog(format, name string) (string, error) {
 	var filter runtime.FileFilter
 	switch format {
 	case "svg":
-		filter = runtime.FileFilter{DisplayName: "SVG vettoriale (*.svg)", Pattern: "*.svg"}
+		filter = runtime.FileFilter{DisplayName: applang.T("SVG vettoriale (*.svg)", "Vector SVG (*.svg)"), Pattern: "*.svg"}
 	case "pdf":
 		filter = runtime.FileFilter{DisplayName: "PDF (*.pdf)", Pattern: "*.pdf"}
 	case "jpg":
@@ -601,7 +619,7 @@ func (a *App) saveDialog(format, name string) (string, error) {
 	case "tiff":
 		filter = runtime.FileFilter{DisplayName: "TIFF (*.tif)", Pattern: "*.tif"}
 	case "json":
-		filter = runtime.FileFilter{DisplayName: "Report JSON (*.json)", Pattern: "*.json"}
+		filter = runtime.FileFilter{DisplayName: applang.T("Report JSON (*.json)", "JSON report (*.json)"), Pattern: "*.json"}
 	default:
 		filter = runtime.FileFilter{DisplayName: "PNG (*.png)", Pattern: "*.png"}
 	}
@@ -613,7 +631,7 @@ func (a *App) saveDialog(format, name string) (string, error) {
 		ext = "json"
 	}
 	return runtime.SaveFileDialog(a.ctx, runtime.SaveDialogOptions{
-		Title:           "Esporta QR",
+		Title:           applang.T("Esporta QR", "Export QR"),
 		DefaultFilename: name + "." + ext,
 		Filters:         []runtime.FileFilter{filter},
 	})
@@ -645,11 +663,11 @@ func (a *App) StartBatch(req BatchRequest) BatchStatus {
 	if csvPath == "" {
 		var err error
 		csvPath, err = runtime.OpenFileDialog(a.ctx, runtime.OpenDialogOptions{
-			Title:   "Scegli il file CSV",
+			Title:   applang.T("Scegli il file CSV", "Choose the CSV file"),
 			Filters: []runtime.FileFilter{{DisplayName: "CSV (*.csv)", Pattern: "*.csv"}},
 		})
 		if err != nil || csvPath == "" {
-			return BatchStatus{Error: "nessun file selezionato"}
+			return BatchStatus{Error: applang.T("nessun file selezionato", "no file selected")}
 		}
 	}
 	opt := req.Options
@@ -661,7 +679,7 @@ func (a *App) StartBatch(req BatchRequest) BatchStatus {
 		var err error
 		outPath, err = a.chooseBatchOutput(opt.Format)
 		if err != nil || outPath == "" {
-			return BatchStatus{Error: "salvataggio annullato"}
+			return BatchStatus{Error: applang.T("salvataggio annullato", "save cancelled")}
 		}
 	}
 	opt.BaseDir = filepath.Dir(csvPath)
@@ -716,15 +734,15 @@ func (a *App) StartBatch(req BatchRequest) BatchStatus {
 func (a *App) chooseBatchOutput(format string) (string, error) {
 	if format == "pdf" {
 		return runtime.SaveFileDialog(a.ctx, runtime.SaveDialogOptions{
-			Title:           "Salva il PDF del batch",
+			Title:           applang.T("Salva il PDF del batch", "Save the batch PDF"),
 			DefaultFilename: "qrcody-batch.pdf",
 			Filters:         []runtime.FileFilter{{DisplayName: "PDF (*.pdf)", Pattern: "*.pdf"}},
 		})
 	}
 	return runtime.SaveFileDialog(a.ctx, runtime.SaveDialogOptions{
-		Title:           "Salva archivio ZIP",
+		Title:           applang.T("Salva archivio ZIP", "Save ZIP archive"),
 		DefaultFilename: "qrcody-batch.zip",
-		Filters:         []runtime.FileFilter{{DisplayName: "Archivio ZIP (*.zip)", Pattern: "*.zip"}},
+		Filters:         []runtime.FileFilter{{DisplayName: applang.T("Archivio ZIP (*.zip)", "ZIP archive (*.zip)"), Pattern: "*.zip"}},
 	})
 }
 
@@ -769,7 +787,7 @@ func (a *App) BatchStatus() BatchStatus {
 // ChooseCSV apre il selettore file per un CSV.
 func (a *App) ChooseCSV() string {
 	path, _ := runtime.OpenFileDialog(a.ctx, runtime.OpenDialogOptions{
-		Title:   "Scegli il file CSV",
+		Title:   applang.T("Scegli il file CSV", "Choose the CSV file"),
 		Filters: []runtime.FileFilter{{DisplayName: "CSV (*.csv)", Pattern: "*.csv"}},
 	})
 	return path
@@ -778,9 +796,9 @@ func (a *App) ChooseCSV() string {
 // ChooseZip apre il selettore per il file ZIP di destinazione.
 func (a *App) ChooseZip() string {
 	path, _ := runtime.SaveFileDialog(a.ctx, runtime.SaveDialogOptions{
-		Title:           "Salva archivio ZIP",
+		Title:           applang.T("Salva archivio ZIP", "Save ZIP archive"),
 		DefaultFilename: "qrcody-batch.zip",
-		Filters:         []runtime.FileFilter{{DisplayName: "Archivio ZIP (*.zip)", Pattern: "*.zip"}},
+		Filters:         []runtime.FileFilter{{DisplayName: applang.T("Archivio ZIP (*.zip)", "ZIP archive (*.zip)"), Pattern: "*.zip"}},
 	})
 	return path
 }
@@ -800,9 +818,9 @@ type PackageSummary struct {
 // ExportPackage raccoglie progetto corrente, preset e brand kit in un archivio.
 func (a *App) ExportPackage(req ProjectRequest) PackageSummary {
 	path, err := runtime.SaveFileDialog(a.ctx, runtime.SaveDialogOptions{
-		Title:           "Esporta pacchetto",
+		Title:           applang.T("Esporta pacchetto", "Export package"),
 		DefaultFilename: safeFilename(req.Name) + ".qrcodypack",
-		Filters:         []runtime.FileFilter{{DisplayName: "Pacchetto QRcody (*.qrcodypack)", Pattern: "*.qrcodypack"}},
+		Filters:         []runtime.FileFilter{{DisplayName: applang.T("Pacchetto QRcody (*.qrcodypack)", "QRcody package (*.qrcodypack)"), Pattern: "*.qrcodypack"}},
 	})
 	if err != nil {
 		return PackageSummary{Error: err.Error()}
@@ -830,8 +848,8 @@ func (a *App) ImportPackage(path string) PackageSummary {
 	if path == "" {
 		var err error
 		path, err = runtime.OpenFileDialog(a.ctx, runtime.OpenDialogOptions{
-			Title:   "Importa pacchetto",
-			Filters: []runtime.FileFilter{{DisplayName: "Pacchetto QRcody (*.qrcodypack)", Pattern: "*.qrcodypack;*.zip"}},
+			Title:   applang.T("Importa pacchetto", "Import package"),
+			Filters: []runtime.FileFilter{{DisplayName: applang.T("Pacchetto QRcody (*.qrcodypack)", "QRcody package (*.qrcodypack)"), Pattern: "*.qrcodypack;*.zip"}},
 		})
 		if err != nil {
 			return PackageSummary{Error: err.Error()}
@@ -872,9 +890,9 @@ func (a *App) SaveProject(req ProjectRequest) ProjectResponse {
 	if path == "" {
 		var err error
 		path, err = runtime.SaveFileDialog(a.ctx, runtime.SaveDialogOptions{
-			Title:           "Salva progetto",
+			Title:           applang.T("Salva progetto", "Save project"),
 			DefaultFilename: safeFilename(req.Name) + ".qrcody",
-			Filters:         []runtime.FileFilter{{DisplayName: "Progetto QRcody (*.qrcody)", Pattern: "*.qrcody"}},
+			Filters:         []runtime.FileFilter{{DisplayName: applang.T("Progetto QRcody (*.qrcody)", "QRcody project (*.qrcody)"), Pattern: "*.qrcody"}},
 		})
 		if err != nil {
 			return ProjectResponse{Error: err.Error()}
@@ -896,8 +914,8 @@ func (a *App) OpenProject(path string) ProjectResponse {
 	if path == "" {
 		var err error
 		path, err = runtime.OpenFileDialog(a.ctx, runtime.OpenDialogOptions{
-			Title:   "Apri progetto",
-			Filters: []runtime.FileFilter{{DisplayName: "Progetto QRcody (*.qrcody)", Pattern: "*.qrcody"}},
+			Title:   applang.T("Apri progetto", "Open project"),
+			Filters: []runtime.FileFilter{{DisplayName: applang.T("Progetto QRcody (*.qrcody)", "QRcody project (*.qrcody)"), Pattern: "*.qrcody"}},
 		})
 		if err != nil {
 			return ProjectResponse{Error: err.Error()}
@@ -960,7 +978,7 @@ func (a *App) ApplyBrandKit(name string, style qr.Style) (qr.Style, error) {
 			return k.Apply(style), nil
 		}
 	}
-	return style, errors.New("brand kit non trovato")
+	return style, errors.New(applang.T("brand kit non trovato", "brand kit not found"))
 }
 
 // ListRecents restituisce la cronologia dei progetti.
@@ -978,9 +996,9 @@ func (a *App) IndustryTemplates() []qr.IndustryTemplate {
 // ChooseLogo apre un'immagine e la restituisce come data URL.
 func (a *App) ChooseLogo() string {
 	path, err := runtime.OpenFileDialog(a.ctx, runtime.OpenDialogOptions{
-		Title: "Scegli un logo",
+		Title: applang.T("Scegli un logo", "Choose a logo"),
 		Filters: []runtime.FileFilter{
-			{DisplayName: "Immagini (*.png;*.jpg;*.jpeg;*.gif)", Pattern: "*.png;*.jpg;*.jpeg;*.gif"},
+			{DisplayName: applang.T("Immagini (*.png;*.jpg;*.jpeg;*.gif)", "Images (*.png;*.jpg;*.jpeg;*.gif)"), Pattern: "*.png;*.jpg;*.jpeg;*.gif"},
 		},
 	})
 	if err != nil || path == "" {
@@ -991,17 +1009,17 @@ func (a *App) ChooseLogo() string {
 
 // ChooseAsset apre il selettore per texture o maschere del Motore creativo.
 func (a *App) ChooseAsset(kind string) string {
-	title := "Scegli un'immagine"
+	title := applang.T("Scegli un'immagine", "Choose an image")
 	switch kind {
 	case "texture":
-		title = "Scegli una texture"
+		title = applang.T("Scegli una texture", "Choose a texture")
 	case "mask":
-		title = "Scegli una maschera in scala di grigi"
+		title = applang.T("Scegli una maschera in scala di grigi", "Choose a grayscale mask")
 	}
 	path, err := runtime.OpenFileDialog(a.ctx, runtime.OpenDialogOptions{
 		Title: title,
 		Filters: []runtime.FileFilter{
-			{DisplayName: "Immagini (*.png;*.jpg;*.jpeg;*.gif;*.webp)", Pattern: "*.png;*.jpg;*.jpeg;*.gif;*.webp"},
+			{DisplayName: applang.T("Immagini (*.png;*.jpg;*.jpeg;*.gif;*.webp)", "Images (*.png;*.jpg;*.jpeg;*.gif;*.webp)"), Pattern: "*.png;*.jpg;*.jpeg;*.gif;*.webp"},
 		},
 	})
 	if err != nil || path == "" {
@@ -1086,9 +1104,9 @@ type ThemeResponse struct {
 // SaveTheme esporta lo stile corrente in un file .qrcodytheme.
 func (a *App) SaveTheme(name string, style qr.Style) ThemeResponse {
 	path, err := runtime.SaveFileDialog(a.ctx, runtime.SaveDialogOptions{
-		Title:           "Esporta tema di stile",
+		Title:           applang.T("Esporta tema di stile", "Export style theme"),
 		DefaultFilename: safeFilename(name) + ".qrcodytheme",
-		Filters:         []runtime.FileFilter{{DisplayName: "Tema QRcody (*.qrcodytheme)", Pattern: "*.qrcodytheme"}},
+		Filters:         []runtime.FileFilter{{DisplayName: applang.T("Tema QRcody (*.qrcodytheme)", "QRcody theme (*.qrcodytheme)"), Pattern: "*.qrcodytheme"}},
 	})
 	if err != nil {
 		return ThemeResponse{Error: err.Error()}
@@ -1115,8 +1133,8 @@ func (a *App) SaveTheme(name string, style qr.Style) ThemeResponse {
 // LoadTheme importa uno stile da un file .qrcodytheme.
 func (a *App) LoadTheme() ThemeResponse {
 	path, err := runtime.OpenFileDialog(a.ctx, runtime.OpenDialogOptions{
-		Title:   "Importa tema di stile",
-		Filters: []runtime.FileFilter{{DisplayName: "Tema QRcody (*.qrcodytheme)", Pattern: "*.qrcodytheme"}},
+		Title:   applang.T("Importa tema di stile", "Import style theme"),
+		Filters: []runtime.FileFilter{{DisplayName: applang.T("Tema QRcody (*.qrcodytheme)", "QRcody theme (*.qrcodytheme)"), Pattern: "*.qrcodytheme"}},
 	})
 	if err != nil {
 		return ThemeResponse{Error: err.Error()}
@@ -1134,7 +1152,7 @@ func (a *App) LoadTheme() ThemeResponse {
 		Style   qr.Style `json:"style"`
 	}
 	if err := json.Unmarshal(data, &payload); err != nil {
-		return ThemeResponse{Error: "file del tema non valido"}
+		return ThemeResponse{Error: applang.T("file del tema non valido", "invalid theme file")}
 	}
 	payload.Style.Normalize()
 	return ThemeResponse{Path: path, Name: payload.Name, Style: payload.Style}

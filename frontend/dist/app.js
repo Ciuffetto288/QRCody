@@ -5,6 +5,11 @@ const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 
 const api = () => window.go && window.go.main && window.go.main.App;
 
+const T = (s) => (window.QRCODY_I18N ? window.QRCODY_I18N.t(s) : s);
+const LOCALE = () => (window.QRCODY_I18N ? window.QRCODY_I18N.locale() : "it-IT");
+const DEFAULT_NAME = () => (window.QRCODY_I18N ? window.QRCODY_I18N.defaultProjectName() : "Senza titolo");
+const TR_DOM = () => { if (window.QRCODY_I18N) window.QRCODY_I18N.translateDOM(); };
+
 async function call(method, ...args) {
   const a = api();
   if (!a) throw new Error("API dell'app non disponibile");
@@ -86,7 +91,7 @@ const DEFAULT_STYLE = {
 };
 
 const state = {
-  name: "Senza titolo",
+  name: DEFAULT_NAME(),
   path: "",
   dirty: false,
   content: structuredClone(DEFAULT_CONTENT),
@@ -177,10 +182,10 @@ async function restoreDraft() {
   let draft = null;
   try { draft = JSON.parse(localStorage.getItem("qrcody-draft") || "null"); } catch (_) {}
   if (!draft || !draft.content) return;
-  const when = draft.savedAt ? new Date(draft.savedAt).toLocaleString("it-IT") : "poco fa";
+  const when = draft.savedAt ? new Date(draft.savedAt).toLocaleString(LOCALE()) : "poco fa";
   const ok = await confirmModal(`C'è un lavoro non salvato del ${when}. Vuoi riprenderlo da dove eri rimasto?`, "Riprendi");
   if (!ok) { clearAutosave(); return; }
-  state.name = draft.name || "Senza titolo";
+  state.name = draft.name || DEFAULT_NAME();
   state.path = draft.path || "";
   state.content = Object.assign(clone(DEFAULT_CONTENT), draft.content);
   state.style = mergeStyle(draft.style || {});
@@ -609,10 +614,12 @@ function renderTypeList() {
     `<button type="button" class="type-item ${state.content.type === id ? "active" : ""}" data-type="${id}">
       <svg viewBox="0 0 24 24">${ICONS[id] || ""}</svg><span>${label}</span>
     </button>`).join("");
+  TR_DOM();
 }
 
 function renderForm() {
   $("#form").innerHTML = formHTML();
+  TR_DOM();
 }
 
 /* ---------------- Inspector ---------------- */
@@ -747,7 +754,7 @@ function applyIndustryTemplate(t) {
   if (!t) return;
   state.content = mergeContent(t.content);
   state.style = mergeStyle(t.style);
-  state.name = t.name;
+  state.name = T(t.name);
   $("#projectName").value = state.name;
   renderTypeList();
   renderForm();
@@ -764,7 +771,7 @@ function applyTemplate(id) {
   if (!t) return;
   state.content = mergeContent(t.content);
   state.style = mergeStyle(t.style);
-  state.name = t.name;
+  state.name = T(t.name);
   $("#projectName").value = state.name;
   renderTypeList();
   renderForm();
@@ -1062,6 +1069,7 @@ function renderInspector() {
   }
   syncInspector();
   loadPresets();
+  TR_DOM();
 }
 
 /* ---------------- Sync controlli ---------------- */
@@ -1329,7 +1337,7 @@ async function loadRecentsMenu() {
   try { recents = (await call("ListRecents")) || []; } catch (_) {}
   menu.innerHTML = `<button class="menu-item" data-action="open">Apri file… <span class="hint">⌘O</span></button>` +
     (recents.length ? `<div class="menu-sep"></div><div class="menu-label">Recenti</div>` +
-      recents.slice(0, 8).map((r) => `<button class="menu-item" data-recent="${escapeHtml(r.path)}">${escapeHtml(r.name)}<span class="hint">${escapeHtml(r.path.split(/[\\/]/).pop())}</span></button>`).join("") : "") +
+      recents.slice(0, 8).map((r) => `<button class="menu-item" data-recent="${escapeHtml(r.path)}"><span class="no-i18n">${escapeHtml(r.name)}</span><span class="hint">${escapeHtml(r.path.split(/[\\/]/).pop())}</span></button>`).join("") : "") +
     `<div class="menu-sep"></div>
      <button class="menu-item" data-action="import-pkg">Importa pacchetto… <span class="hint">.qrcodypack</span></button>
      <button class="menu-item" data-action="export-pkg">Esporta pacchetto… <span class="hint">progetto + preset + marchi</span></button>`;
@@ -1357,7 +1365,7 @@ async function loadRecentsMenu() {
 
 function resetProject() {
   clearAutosave();
-  state.name = "Senza titolo";
+  state.name = DEFAULT_NAME();
   state.path = "";
   state.content = clone(DEFAULT_CONTENT);
   state.style = clone(DEFAULT_STYLE);
@@ -1396,7 +1404,7 @@ async function openProject(path) {
     const res = await call("OpenProject", path || "");
     if (res.error) return toast(res.error, "err");
     if (!res.project) return;
-    state.name = res.project.name || "Senza titolo";
+    state.name = res.project.name || DEFAULT_NAME();
     state.path = res.path;
     state.content = Object.assign(clone(DEFAULT_CONTENT), res.project.content);
     state.style = mergeStyle(res.project.style);
@@ -1467,7 +1475,7 @@ async function loadPresets() {
   let list = [];
   try { list = (await call("ListPresets")) || []; } catch (_) {}
   sel.innerHTML = `<option value="">Preset di stile…</option>` +
-    list.map((p) => `<option value="${escapeHtml(p.name)}">${escapeHtml(p.name)}</option>`).join("");
+    list.map((p) => `<option value="${escapeHtml(p.name)}" class="no-i18n">${escapeHtml(p.name)}</option>`).join("");
 }
 
 async function savePreset() {
@@ -1520,7 +1528,7 @@ async function openBrandModal() {
     ? kits.map((k) => `
       <div class="brand-row">
         <span class="brand-swatch" style="background:linear-gradient(135deg, ${escapeHtml(k.primary || "#111827")}, ${escapeHtml(k.secondary || k.primary || "#111827")})"></span>
-        <div class="brand-meta"><strong>${escapeHtml(k.name)}</strong><span>${escapeHtml(k.moduleShape || "square")} · ${escapeHtml(k.font || "sans")}</span></div>
+        <div class="brand-meta"><strong class="no-i18n">${escapeHtml(k.name)}</strong><span>${escapeHtml(k.moduleShape || "square")} · ${escapeHtml(k.font || "sans")}</span></div>
         <div class="brand-actions">
           <button class="btn tiny" data-brand-apply="${escapeHtml(k.name)}">Applica</button>
           <button class="btn tiny danger" data-brand-del="${escapeHtml(k.name)}">Elimina</button>
@@ -1699,6 +1707,7 @@ function showModal(html) {
   const m = $("#modal");
   m.classList.remove("hidden");
   m.innerHTML = `<div class="modal-card">${html}</div>`;
+  TR_DOM();
   return m;
 }
 
@@ -1713,7 +1722,7 @@ function confirmModal(message, okLabel = "Conferma") {
   return new Promise((resolve) => {
     showModal(`<h3>${escapeHtml(message)}</h3>
       <div class="modal-actions">
-        <button class="btn ghost" data-act="cancel">Annulla</button>
+        <button class="btn ghost" data-act="cancel">${escapeHtml("Annulla")}</button>
         <button class="btn primary" data-act="ok">${escapeHtml(okLabel)}</button>
       </div>`);
     const done = (v) => { closeModal(); resolve(v); };
@@ -1730,8 +1739,8 @@ function promptModal(title, label, value = "") {
         <input type="text" id="promptInput" value="${escapeHtml(value)}">
       </div>
       <div class="modal-actions">
-        <button class="btn ghost" data-act="cancel">Annulla</button>
-        <button class="btn primary" data-act="ok">Salva</button>
+        <button class="btn ghost" data-act="cancel">${escapeHtml("Annulla")}</button>
+        <button class="btn primary" data-act="ok">${escapeHtml("Salva")}</button>
       </div>`);
     const input = $("#promptInput");
     input.focus();
@@ -2043,7 +2052,7 @@ async function showEngineStats() {
         <span class="kbd">${Number(r.totalMillis).toFixed(1)} ms</span>
       </div>
       <table class="report-table"><thead><tr><th>Stage</th><th style="text-align:right">Tempo</th><th>Peso</th></tr></thead><tbody>${rows}</tbody></table>
-      <div class="note" style="margin-top:6px">Render su ${r.modules} moduli. ${allocMb.toFixed(1)} MB allocati in ${Number(r.allocations).toLocaleString("it-IT")} operazioni. Cache ${cacheRate}% (${r.cacheHits} hit, ${r.cacheMisses} miss). Il report è calcolato su richiesta: l'anteprima non viene rallentata.</div>
+      <div class="note" style="margin-top:6px">Render su ${r.modules} moduli. ${allocMb.toFixed(1)} MB allocati in ${Number(r.allocations).toLocaleString(LOCALE())} operazioni. Cache ${cacheRate}% (${r.cacheHits} hit, ${r.cacheMisses} miss). Il report è calcolato su richiesta: l'anteprima non viene rallentata.</div>
       ${warnHTML}
     </div>`;
   } catch (e) {
@@ -3040,7 +3049,7 @@ function mergeStyle(raw) {
 }
 
 async function saveTheme() {
-  const name = await promptModal("Esporta tema di stile", "Nome del tema", state.name === "Senza titolo" ? "Tema" : state.name);
+  const name = await promptModal("Esporta tema di stile", "Nome del tema", state.name === DEFAULT_NAME() ? "Tema" : state.name);
   if (!name) return;
   try {
     const res = await call("SaveTheme", name, state.style);
@@ -3168,12 +3177,21 @@ function init() {
       showRenderError("Impossibile collegarsi al motore QR. Avvia l'app QRcody.");
       return;
     }
+    if (window.QRCODY_I18N) window.QRCODY_I18N.syncBackend();
     loadPresets();
     bindFileDrop();
     doRender();
     restoreDraft();
   });
 }
+
+window.addEventListener("qrcody:lang", () => {
+  if (state.name === "Senza titolo" || state.name === "Untitled") {
+    state.name = DEFAULT_NAME();
+    const input = $("#projectName");
+    if (input) input.value = state.name;
+  }
+});
 
 window.addEventListener("beforeunload", writeAutosave);
 
