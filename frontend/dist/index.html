@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>QRcody</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <header class="topbar" id="topbar" style="--wails-draggable: drag">
+      <div class="brand">
+        <svg class="logo-mark" viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="1" y="1" width="9" height="9" rx="2" fill="currentColor"/>
+          <rect x="14" y="1" width="9" height="9" rx="2" fill="currentColor" opacity=".55"/>
+          <rect x="1" y="14" width="9" height="9" rx="2" fill="currentColor" opacity=".55"/>
+          <rect x="15.5" y="15.5" width="6" height="6" rx="1.4" fill="currentColor"/>
+          <rect x="4" y="4" width="3" height="3" rx=".8" fill="var(--panel)"/>
+          <rect x="17" y="4" width="3" height="3" rx=".8" fill="var(--panel)"/>
+          <rect x="4" y="17" width="3" height="3" rx=".8" fill="var(--panel)"/>
+        </svg>
+        <div class="brand-text">
+          <strong>QRcody</strong>
+          <span>generatore QR</span>
+        </div>
+      </div>
+
+      <div class="doc" style="--wails-draggable: no-drag">
+        <input id="projectName" class="project-name" value="Senza titolo" spellcheck="false" aria-label="Nome progetto">
+        <span class="dirty" id="dirtyDot" title="Modifiche non salvate"></span>
+      </div>
+
+      <div class="top-actions" style="--wails-draggable: no-drag">
+        <button class="btn ghost" id="btnNew" title="Nuovo progetto (⌘N)">Nuovo</button>
+        <button class="icon-btn" id="btnUndo" title="Annulla (⌘Z)" disabled>↶</button>
+        <button class="icon-btn" id="btnRedo" title="Ripeti (⇧⌘Z)" disabled>↷</button>
+        <div class="menu-wrap">
+          <button class="btn ghost" id="btnOpen">Apri <span class="caret">▾</span></button>
+          <div class="menu" id="openMenu"></div>
+        </div>
+        <button class="btn ghost" id="btnSave" title="Salva progetto (⌘S)">Salva</button>
+        <button class="btn ghost" id="btnTemplates" title="Modelli pronti">Modelli</button>
+        <button class="btn ghost" id="btnBrand" title="Brand kit: colori, logo e forme">Marchio</button>
+        <button class="btn ghost" id="btnCompare" title="Confronta due varianti">Confronta</button>
+        <div class="menu-wrap">
+          <button class="btn primary" id="btnExport" title="Esporta (⌘E)">Esporta <span class="caret">▾</span></button>
+          <div class="menu" id="exportMenu"></div>
+        </div>
+        <button class="btn ghost" id="btnBatch">Batch</button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <aside class="panel left">
+        <div class="panel-head">
+          <h2>Contenuto</h2>
+        </div>
+        <nav class="type-list" id="typeList" aria-label="Tipo di contenuto"></nav>
+        <div class="divider"></div>
+        <div class="form" id="form"></div>
+      </aside>
+
+      <section class="stage">
+        <div class="stage-head">
+          <div class="stage-title">Anteprima</div>
+          <div class="stage-badges" id="stageBadges"></div>
+        </div>
+        <div class="preview-scroll">
+          <div class="preview-checker">
+            <div class="preview" id="preview">
+              <div class="preview-empty">Scrivi qualcosa per generare il QR</div>
+            </div>
+          </div>
+        </div>
+        <div class="stage-foot">
+          <div class="payload" id="payload" title=""></div>
+          <div class="foot-right">
+            <span id="renderTime" class="muted"></span>
+            <select id="previewZoom" title="Zoom anteprima" aria-label="Zoom anteprima">
+              <option value="fit">Adatta</option>
+              <option value="1">1:1</option>
+              <option value="2">200%</option>
+              <option value="print">Stampa reale</option>
+            </select>
+            <button class="btn tiny" id="btnCopyImage">Copia PNG</button>
+            <button class="btn tiny" id="btnCopyPayload">Copia contenuto</button>
+          </div>
+        </div>
+      </section>
+
+      <aside class="panel right">
+        <div class="tabs" role="tablist">
+          <button class="tab active" data-tab="style" role="tab">Stile</button>
+          <button class="tab" data-tab="quality" role="tab">Qualità</button>
+          <div class="tab-spacer"></div>
+          <button class="icon-btn" id="btnTheme" title="Tema chiaro/scuro">◐</button>
+        </div>
+        <div class="tab-body" id="tabStyle"></div>
+        <div class="tab-body hidden" id="tabQuality"></div>
+      </aside>
+    </main>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <div id="modal" class="modal hidden"></div>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,67 @@
+name: Bug report
+description: Segnala un comportamento inatteso di QRcody
+title: "[bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Grazie per la segnalazione. Non inserire dati personali, payload reali o
+        immagini riservate: usa segnaposto.
+  - type: textarea
+    id: what
+    attributes:
+      label: Cosa succede
+      description: Descrivi il comportamento osservato e quello atteso.
+      placeholder: "Il QR esportato non viene letto dalla fotocamera..."
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Passi per riprodurre
+      placeholder: |
+        1. Apri QRcody
+        2. Imposta...
+        3. Esporta...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Versione di QRcody
+      placeholder: "1.0.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Sistema operativo
+      options:
+        - macOS
+        - Windows
+        - Linux
+        - Altro
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Interfaccia
+        - Motore grafico
+        - Export SVG/PNG/PDF
+        - Verifica fotocamera
+        - CLI
+        - Batch
+        - Progetti e preset
+        - Altro
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Altro
+      description: Log, screenshot, stile JSON o dettagli utili.
+      render: shell

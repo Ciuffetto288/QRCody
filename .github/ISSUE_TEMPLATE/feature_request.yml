@@ -1,0 +1,54 @@
+name: Feature request
+description: Proponi una nuova funzione o un miglioramento
+title: "[feature] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        QRcody è offline e desktop-first. Le proposte che richiedono un server
+        sempre raggiungibile vanno motivate rispetto a questo vincolo.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problema o esigenza
+      description: Quale problema vorresti risolvere?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposta
+      description: Come immagini la funzione?
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternative considerate
+      description: Hai provato un workaround o valutato altre soluzioni?
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Interfaccia
+        - Motore grafico
+        - Export
+        - Verifica
+        - CLI
+        - Batch
+        - Progetti e preset
+        - Documentazione
+        - Altro
+    validations:
+      required: true
+  - type: checkboxes
+    id: constraints
+    attributes:
+      label: Vincoli
+      options:
+        - label: La proposta può funzionare completamente offline
+          required: true
+        - label: La proposta mantiene la parità tra anteprima ed export
+          required: true
