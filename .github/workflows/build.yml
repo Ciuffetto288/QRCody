@@ -17,17 +17,21 @@ jobs:
           - os: macos-14
             platform: darwin/universal
             artifact: QRcody-macos-universal
+            build_flags: ""
           - os: windows-2022
             platform: windows/amd64
             artifact: QRcody-windows-amd64
+            build_flags: ""
           - os: ubuntu-22.04
             platform: linux/amd64
             artifact: QRcody-linux-amd64
+            # Wails v2.17 defaults to webkit2gtk-4.0; Ubuntu 22.04 ships 4.1.
+            build_flags: "-tags webkit2_41"
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
           cache: true
@@ -39,7 +43,7 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y libgtk-3-dev libwebkit2gtk-4.1-dev
+          sudo apt-get install -y libgtk-3-dev libwebkit2gtk-4.1-dev pkg-config
 
       - name: Icona applicativa
         run: go run ./tools/icon
@@ -48,17 +52,20 @@ jobs:
         run: go test ./...
 
       - name: Build
-        run: wails build -platform ${{ matrix.platform }}
+        run: wails build -platform ${{ matrix.platform }} ${{ matrix.build_flags }}
 
       - name: Carica artefatti
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.artifact }}
           path: build/bin/*
+          if-no-files-found: error
 
       - name: Allega alla release
         if: startsWith(github.ref, 'refs/tags/v')
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           files: build/bin/*
-          generate_release_notes: true
+          fail_on_unmatched_files: true
+          overwrite_files: true
+          generate_release_notes: false

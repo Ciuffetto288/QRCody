@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/banner.png" alt="QRcody — offline QR generator" width="100%">
+  <img src="assets/banner-en.png" alt="QRcody — offline QR generator" width="100%">
 </p>
 
 <h1 align="center">QRcody</h1>
