@@ -17,14 +17,17 @@ jobs:
           - os: macos-26
             platform: darwin/universal
             artifact: QRcody-macos-universal
+            asset: QRcody-macos-universal.zip
             build_flags: ""
           - os: windows-2022
             platform: windows/amd64
             artifact: QRcody-windows-amd64
+            asset: build/bin/QRcody.exe
             build_flags: ""
           - os: ubuntu-22.04
             platform: linux/amd64
             artifact: QRcody-linux-amd64
+            asset: build/bin/QRcody
             # Wails v2.17 defaults to webkit2gtk-4.0; Ubuntu 22.04 ships 4.1.
             build_flags: "-tags webkit2_41"
     runs-on: ${{ matrix.os }}
@@ -54,18 +57,23 @@ jobs:
       - name: Build
         run: wails build -platform ${{ matrix.platform }} ${{ matrix.build_flags }}
 
+      # GitHub Releases accepts single files, not directories: zip the .app bundle.
+      - name: Pacchetto macOS
+        if: runner.os == 'macOS'
+        run: ditto -c -k --keepParent build/bin/QRcody.app "${{ matrix.asset }}"
+
       - name: Carica artefatti
         uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.artifact }}
-          path: build/bin/*
+          path: ${{ matrix.asset }}
           if-no-files-found: error
 
       - name: Allega alla release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v3
         with:
-          files: build/bin/*
+          files: ${{ matrix.asset }}
           fail_on_unmatched_files: true
           overwrite_files: true
           generate_release_notes: false
