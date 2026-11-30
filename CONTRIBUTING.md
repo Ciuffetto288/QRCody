@@ -1,69 +1,69 @@
 # Contributing to QRcody
 
-Grazie per l'interesse. QRcody è un progetto desktop offline: ogni modifica deve
-restare locale, deterministica e verificabile.
+Thank you for your interest. QRcody is an offline desktop project: every change must
+stay local, deterministic and verifiable.
 
-## Prima di iniziare
+## Before you start
 
-- Apri una issue per cambiamenti grandi o discussi, così evitiamo lavoro doppio.
-- Per bug di sicurezza non aprire una issue pubblica: leggi [`SECURITY.md`](SECURITY.md).
-- Mantieni il tono rispettoso descritto nel [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md).
+- Open an issue for large or discussed changes so we avoid duplicated work.
+- For security bugs do not open a public issue: read [`SECURITY.md`](SECURITY.md).
+- Keep the respectful tone described in [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md).
 
-## Requisiti
+## Requirements
 
 - Go **1.26+**
 - Wails CLI **v2.17.1**
 - macOS: Xcode Command Line Tools
 - Linux: `libgtk-3-dev`, `libwebkit2gtk-4.1-dev`, `pkg-config`
-- Windows: WebView2 e gli strumenti Go/Wails
+- Windows: WebView2 and the Go/Wails toolchain
 
 ```bash
 go install github.com/wailsapp/wails/v2/cmd/wails@v2.17.1
 ```
 
-## Avvio
+## Getting started
 
 ```bash
-make dev          # app desktop in modalità sviluppo
+make dev          # desktop app in development mode
 make cli          # CLI in build/bin/qrcody-cli
-make test         # suite completa
+make test         # full test suite
 make vet          # go vet
-make build        # app macOS/Windows/Linux con Wails
+make build        # macOS/Windows/Linux app with Wails
 ```
 
-La prima build può richiedere qualche minuto. `make icon` rigenera l'icona
-applicativa; `make sample` rigenera le immagini di esempio.
+The first build can take a few minutes. `make icon` regenerates the application
+icon; `make sample` regenerates the sample images.
 
-## Struttura
+## Layout
 
 ```text
-main.go             bootstrap Wails
-app.go              API tra interfaccia e motore
-cmd/qrcody-cli      generatore da terminale
-engine              canvas RGBA float, SDF, colore, pipeline, spec e report
-internal/qr         codifica, stili, renderer QR, SVG/PNG/PDF, verifica fotocamera
+main.go             Wails bootstrap
+app.go              API between the interface and the engine
+cmd/qrcody-cli      terminal generator
+engine              RGBA float canvas, SDF, color, pipeline, spec and report
+internal/qr         encoding, styles, QR renderer, SVG/PNG/PDF, camera check
 internal/batch      CSV → ZIP/PDF
-internal/project    progetti, preset e recenti su file JSON
-frontend/dist       interfaccia HTML/CSS/JS senza bundler
-tools/icon          generatore dell'icona
-tools/sample        generatore delle immagini di esempio
+internal/project    projects, presets and recents in JSON files
+frontend/dist       HTML/CSS/JS interface without a bundler
+tools/icon          icon generator
+tools/sample        sample image generator
 ```
 
-Il modulo Go si chiama `qrcody` per mantenere gli import brevi. Se pubblichi un
-fork sotto un'altra organizzazione, aggiorna `go.mod` e gli import in modo
-coerente.
+The Go module is called `qrcody` to keep imports short. If you publish a fork under
+another organization, update `go.mod` and the imports consistently.
 
-## Stile del codice
+## Code style
 
-- Go formattato con `gofmt`; nessun file deve comparire in `gofmt -l .`.
-- `go vet ./...` deve passare.
-- Preferisci funzioni piccole e nomi espliciti; commenta le scelte non ovvie.
-- Non introdurre dipendenze di rete, telemetria o servizi esterni.
-- Non cambiare l'output grafico senza aggiornare i test di parità e i golden di rendering.
-- Mantieni il rendering indipendente dal numero di worker: il risultato deve essere
-  identico con 1 o con N core.
+- Go formatted with `gofmt`; no file may appear in `gofmt -l .`.
+- `go vet ./...` must pass.
+- Prefer small functions and explicit names; comment non-obvious choices.
+- Do not introduce network dependencies, telemetry or external services.
+- Do not change the graphical output without updating parity tests and rendering
+  goldens.
+- Keep rendering independent from the number of workers: the result must be
+  identical with 1 or with N cores.
 
-## Test
+## Tests
 
 ```bash
 gofmt -l .
@@ -73,25 +73,25 @@ go test -race ./engine
 go test -race ./internal/qr -run 'TestParallel|TestEngine|TestCreative'
 ```
 
-I test coprono codifica, payload, rendering SVG/PNG/PDF, decodifica robusta,
-Motore creativo, pipeline, cache, limiti, batch, progetti e persistenza. I fuzz
-test coprono compositing, copertura, decoder immagini e normalizzazione degli
-stili. Se aggiungi una funzione, aggiungi il test corrispondente.
+The tests cover encoding, payloads, SVG/PNG/PDF rendering, robust decoding, the
+creative engine, pipelines, caching, limits, batch, projects and persistence. Fuzz
+tests cover compositing, coverage, image decoders and style normalization. If you add
+a feature, add the corresponding test.
 
-Per iterazioni rapide:
+For quick iterations:
 
 ```bash
-go test ./internal/qr -run 'TestNomeDelTest' -count=1
-go test ./engine -run 'TestNomeDelTest' -count=1
+go test ./internal/qr -run 'TestNameOfTheTest' -count=1
+go test ./engine -run 'TestNameOfTheTest' -count=1
 ```
 
 ## Pull request
 
-1. Crea un branch descrittivo, ad esempio `fix/mask-cache` o `feat/gradient-conic`.
-2. Fai commit piccoli e con messaggi chiari, preferibilmente in italiano o inglese
-   ma coerenti tra loro.
-3. Aggiorna README, docs o CHANGELOG se cambia il comportamento visibile.
-4. Verifica che `gofmt`, `go vet` e `go test ./...` passino.
-5. Descrivi nella PR cosa cambia, perché e come lo hai verificato.
+1. Create a descriptive branch, for example `fix/mask-cache` or `feat/gradient-conic`.
+2. Make small commits with clear messages, preferably in Italian or English but
+   consistent with each other.
+3. Update the README, docs or CHANGELOG if visible behavior changes.
+4. Check that `gofmt`, `go vet` and `go test ./...` pass.
+5. Describe in the PR what changes, why and how you verified it.
 
-Grazie per rendere QRcody migliore.
+Thank you for making QRcody better.

@@ -1,53 +1,52 @@
 # Code of Conduct
 
-## Il nostro impegno
+## Our pledge
 
-Come membri, contributori e maintainer ci impegniamo a rendere la partecipazione a
-QRcody un'esperienza libera da molestie per tutti, indipendentemente da età, corporatura,
-disabilità, etnia, identità ed espressione di genere, livello di esperienza,
-nazionalità, aspetto, religione, orientamento sessuale o identità tecnica.
+As members, contributors and maintainers we pledge to make participation in QRcody
+a harassment-free experience for everyone, regardless of age, body size, disability,
+ethnicity, gender identity and expression, level of experience, nationality,
+appearance, religion, sexual orientation or technical identity.
 
-Ci impegniamo ad agire in modi che contribuiscano a una comunità aperta, accogliente,
-diversificata, inclusiva e sana.
+We pledge to act in ways that contribute to an open, welcoming, diverse, inclusive
+and healthy community.
 
-## Comportamenti attesi
+## Expected behavior
 
-- Usare un linguaggio accogliente e inclusivo.
-- Rispettare punti di vista ed esperienze diverse.
-- Accettare critiche costruttive con grazia.
-- Concentrarsi su ciò che è meglio per la comunità e il progetto.
-- Mostrare empatia verso gli altri membri della comunità.
+- Use welcoming and inclusive language.
+- Respect different viewpoints and experiences.
+- Accept constructive criticism gracefully.
+- Focus on what is best for the community and the project.
+- Show empathy toward other members of the community.
 
-## Comportamenti non accettabili
+## Unacceptable behavior
 
-- Linguaggio o immagini sessualizzate e attenzioni sessuali indesiderate.
-- Trolling, insulti, commenti denigratori e attacchi personali o politici.
-- Molestie pubbliche o private.
-- Pubblicazione di informazioni private altrui senza permesso esplicito.
-- Altre condotte che potrebbero ragionevolmente essere considerate inappropriate
-  in un contesto professionale.
+- Sexualized language or imagery and unwelcome sexual attention.
+- Trolling, insults, derogatory comments and personal or political attacks.
+- Public or private harassment.
+- Publishing other people's private information without explicit permission.
+- Other conduct that could reasonably be considered inappropriate in a
+  professional setting.
 
-## Responsabilità dei maintainer
+## Maintainer responsibilities
 
-I maintainer chiariscono gli standard e possono rimuovere, modificare o rifiutare
-commenti, commit, codice, issue e altre contribuzioni non conformi a questo codice.
-Possono sospendere temporaneamente o permanentemente chi tiene comportamenti
-inappropriati, offensivi o dannosi.
+Maintainers clarify the standards and may remove, edit or reject comments, commits,
+code, issues and other contributions that do not comply with this code. They may
+temporarily or permanently suspend anyone who engages in inappropriate, offensive or
+harmful behavior.
 
-## Ambito
+## Scope
 
-Questo codice si applica a tutti gli spazi del progetto e quando un individuo
-rappresenta il progetto in spazi pubblici.
+This code applies to all project spaces and when an individual represents the
+project in public spaces.
 
-## Segnalazioni
+## Reporting
 
-Per segnalare comportamenti inaccettabili, contatta i maintainer tramite un canale
-privato del repository. Tutte le segnalazioni saranno esaminate con tempestività e
-riservatezza. I maintainer sono obbligati a rispettare la privacy e la sicurezza di
-chi segnala.
+To report unacceptable behavior, contact the maintainers through a private channel
+of the repository. All reports will be reviewed promptly and confidentially.
+Maintainers are obligated to respect the privacy and safety of the reporter.
 
-## Attribuzione
+## Attribution
 
-Questo codice è adattato dal [Contributor Covenant](https://www.contributor-covenant.org/),
-versione 2.1, disponibile all'indirizzo
+This code is adapted from the [Contributor Covenant](https://www.contributor-covenant.org/),
+version 2.1, available at
 <https://www.contributor-covenant.org/version/2/1/code_of_conduct/>.

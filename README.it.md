@@ -337,20 +337,20 @@ sistema (`~/Library/Application Support/QRcody` su macOS).
 
 I contributi sono benvenuti. Prima di aprire una pull request:
 
-1. leggi [`CONTRIBUTING.md`](CONTRIBUTING.md);
+1. leggi [`CONTRIBUTING.md`](CONTRIBUTING.md) (in inglese);
 2. esegui `gofmt -w .`, `go vet ./...` e `go test ./...`;
 3. mantieni il rendering deterministico e la parità tra anteprima ed export;
 4. aggiungi o aggiorna i test quando tocchi il motore, gli stili o i formati.
 
 Per segnalare un problema usa i template in `.github/ISSUE_TEMPLATE/`. Per questioni
-di sicurezza leggi [`SECURITY.md`](SECURITY.md). Le persone che hanno contribuito
+di sicurezza leggi [`SECURITY.md`](SECURITY.md) (in inglese). Le persone che hanno contribuito
 sono elencate in [`CONTRIBUTORS.md`](CONTRIBUTORS.md).
 
 ## Roadmap
 
-Le funzioni principali sono complete. La roadmap, le scelte di architettura e le
-voci esplicitamente fuori scope (come l'accelerazione GPU Metal) sono descritte in
-[`ROADMAP.md`](ROADMAP.md).
+Le funzioni principali sono complete. Le scelte di architettura e le voci
+esplicitamente fuori scope (come l'accelerazione GPU Metal) sono tracciate nelle
+issue del progetto.
 
 ## Licenza
 
@@ -360,7 +360,7 @@ e lo rendi disponibile in rete, devi offrire il codice sorgente corrispondente
 secondo la AGPL-3.0. Le dipendenze mantengono le proprie licenze; in particolare
 `goqr` è distribuito con licenza LGPL-3.0. Prima di distribuire binari compilati,
 verifica di rispettare le condizioni di tutte le dipendenze elencate in
-[`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) e nel file [`NOTICE`](NOTICE).
+[`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
 
 ## Ringraziamenti
 

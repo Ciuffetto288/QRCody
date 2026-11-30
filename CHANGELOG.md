@@ -42,4 +42,4 @@ progetto usa [Semantic Versioning](https://semver.org/lang/it/).
 - Il motore artistico è chiamato **Motore creativo**. Nei progetti JSON il campo
   resta `pixel` per compatibilità; i flag CLI storici `-pixel`, `-pixel-seed`,
   `-pixel-safe`, `-pixel-contrast` e `-pixel-brightness` restano alias deprecati.
-- Licenza **AGPL-3.0**: vedi [`LICENSE.txt`](LICENSE.txt) e [`NOTICE`](NOTICE).
+- Licenza **AGPL-3.0**: vedi [`LICENSE.txt`](LICENSE.txt) e [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).

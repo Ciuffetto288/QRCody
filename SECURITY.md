@@ -1,50 +1,49 @@
 # Security Policy
 
-## Modello di sicurezza
+## Security model
 
-QRcody è progettato per funzionare **completamente offline**:
+QRcody is designed to work **fully offline**:
 
-- non effettua richieste di rete;
-- non include telemetria, analytics o account;
-- non invia contenuti, immagini o progetti a server esterni;
-- salva progetti, preset e impostazioni in file locali nella cartella di
-  configurazione del sistema.
+- it makes no network requests;
+- it includes no telemetry, analytics or accounts;
+- it does not send content, images or projects to external servers;
+- it stores projects, presets and settings in local files inside the system
+  configuration folder.
 
-Il perimetro di sicurezza include soprattutto il parsing di contenuti, immagini
-(logo, texture, maschere), progetti `.qrcody`, temi `.qrcodytheme`, pacchetti e file
-CSV di batch.
+The security perimeter mainly includes parsing of content, images (logo, textures,
+masks), `.qrcody` projects, `.qrcodytheme` themes, packages and batch CSV files.
 
-## Versioni supportate
+## Supported versions
 
-| Versione | Supporto |
+| Version | Supported |
 | --- | --- |
-| 1.x | Sì |
+| 1.x | Yes |
 | < 1.0 | No |
 
-## Segnalare una vulnerabilità
+## Reporting a vulnerability
 
-Non aprire una issue pubblica per una vulnerabilità. Usa la funzione **Report a
-vulnerability** nelle impostazioni di sicurezza del repository (GitHub Security
-Advisories), se disponibile. In alternativa contatta privatamente i maintainer.
+Do not open a public issue for a vulnerability. Use the **Report a vulnerability**
+feature in the repository security settings (GitHub Security Advisories) when
+available. Otherwise contact the maintainers privately.
 
-Includi, se possibile:
+Include, when possible:
 
-- versione di QRcody e sistema operativo;
-- file o payload che riproduce il problema;
-- passi di riproduzione;
-- impatto stimato;
-- eventuale proof of concept.
+- QRcody version and operating system;
+- file or payload that reproduces the issue;
+- reproduction steps;
+- estimated impact;
+- any proof of concept.
 
-## Cosa aspettarsi
+## What to expect
 
-- Conferma di ricezione appena possibile.
-- Valutazione dell'impatto e della gravità.
-- Aggiornamento quando è disponibile una correzione o una mitigazione.
-- Credito nella release, se desiderato.
+- Confirmation of receipt as soon as possible.
+- Assessment of impact and severity.
+- Updates when a fix or mitigation is available.
+- Credit in the release, if desired.
 
-## Buone pratiche per chi usa QRcody
+## Good practices for QRcody users
 
-- Apri solo progetti, temi, pacchetti e CSV che conosci.
-- Non caricare immagini enormi o non fidate: il motore applica limiti di sicurezza,
-  ma è comunque meglio usare file ragionevoli.
-- Verifica sempre il QR prima di stamparlo o distribuirlo.
+- Open only projects, themes, packages and CSV files you trust.
+- Do not load huge or untrusted images: the engine applies safety limits, but
+  reasonable files are still preferable.
+- Always verify the QR code before printing or distributing it.
