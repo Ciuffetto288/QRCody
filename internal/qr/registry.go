@@ -4,7 +4,7 @@ import (
 	"image"
 	"sync"
 
-	"qrcody/engine"
+	"github.com/Ciuffetto288/QRCody/engine"
 )
 
 // Le registrazioni permettono di estendere il motore senza modificare gli

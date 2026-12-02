@@ -1,6 +1,6 @@
 WAILS ?= $(shell go env GOPATH)/bin/wails
 
-.PHONY: icon test build dev clean vet sample cli fmt check
+.PHONY: icon test build dev clean vet sample cli qrcody fmt check
 
 icon:
 	@mkdir -p build
@@ -21,6 +21,11 @@ cli:
 	@mkdir -p build/bin
 	go build -trimpath -o build/bin/qrcody-cli ./cmd/qrcody-cli
 	@echo "CLI: build/bin/qrcody-cli"
+
+qrcody:
+	@mkdir -p build/bin
+	go build -trimpath -o build/bin/qrcody ./cmd/qrcody
+	@echo "CLI + MCP: build/bin/qrcody"
 
 test:
 	go test ./...

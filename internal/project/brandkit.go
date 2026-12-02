@@ -4,7 +4,7 @@ import (
 	"errors"
 	"sort"
 
-	"qrcody/internal/qr"
+	"github.com/Ciuffetto288/QRCody/internal/qr"
 )
 
 // BrandKit raccoglie l'identità visiva di un marchio da riapplicare in un

@@ -10,7 +10,7 @@ import (
 	"golang.org/x/image/font/sfnt"
 	"golang.org/x/image/math/fixed"
 
-	"qrcody/engine"
+	"github.com/Ciuffetto288/QRCody/engine"
 )
 
 func sdfFont(name string) *sfnt.Font {

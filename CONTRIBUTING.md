@@ -25,7 +25,8 @@ go install github.com/wailsapp/wails/v2/cmd/wails@v2.17.1
 
 ```bash
 make dev          # desktop app in development mode
-make cli          # CLI in build/bin/qrcody-cli
+make qrcody       # unified CLI + MCP server in build/bin/qrcody
+make cli          # legacy CLI in build/bin/qrcody-cli
 make test         # full test suite
 make vet          # go vet
 make build        # macOS/Windows/Linux app with Wails
@@ -39,7 +40,11 @@ icon; `make sample` regenerates the sample images.
 ```text
 main.go             Wails bootstrap
 app.go              API between the interface and the engine
-cmd/qrcody-cli      terminal generator
+cmd/qrcody          unified CLI + MCP server (gen, batch, verify, calibrate, mcp)
+cmd/qrcody-cli      legacy terminal generator with the full flag set
+internal/cliflags   style flags shared by the CLIs
+internal/generate   shared generation, presets, batch and scan core
+internal/mcpserver  MCP server, tool schemas, handlers, resources and tests
 engine              RGBA float canvas, SDF, color, pipeline, spec and report
 internal/qr         encoding, styles, QR renderer, SVG/PNG/PDF, camera check
 internal/batch      CSV → ZIP/PDF
@@ -71,12 +76,14 @@ go vet ./...
 go test ./...
 go test -race ./engine
 go test -race ./internal/qr -run 'TestParallel|TestEngine|TestCreative'
+go test ./internal/mcpserver -v
 ```
 
 The tests cover encoding, payloads, SVG/PNG/PDF rendering, robust decoding, the
-creative engine, pipelines, caching, limits, batch, projects and persistence. Fuzz
-tests cover compositing, coverage, image decoders and style normalization. If you add
-a feature, add the corresponding test.
+creative engine, pipelines, caching, limits, batch, projects, persistence and the MCP
+server (handshake, `tools/list`, `tools/call` and resources). Fuzz tests cover
+compositing, coverage, image decoders and style normalization. If you add a feature,
+add the corresponding test.
 
 For quick iterations:
 

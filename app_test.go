@@ -8,9 +8,9 @@ import (
 	"testing"
 	"time"
 
-	"qrcody/internal/batch"
-	"qrcody/internal/project"
-	"qrcody/internal/qr"
+	"github.com/Ciuffetto288/QRCody/internal/batch"
+	"github.com/Ciuffetto288/QRCody/internal/project"
+	"github.com/Ciuffetto288/QRCody/internal/qr"
 )
 
 func testApp(t *testing.T) *App {

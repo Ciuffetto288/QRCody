@@ -7,6 +7,20 @@ progetto usa [Semantic Versioning](https://semver.org/lang/it/).
 
 ## [Unreleased]
 
+### Aggiunto
+
+- Binario unificato `qrcody` con i sottocomandi `gen`, `batch`, `verify`,
+  `calibrate`, `mcp` e `version`; `qrcody-cli` resta disponibile con il set completo
+  di flag delle versioni precedenti.
+- Server MCP su stdio con l'SDK ufficiale `github.com/modelcontextprotocol/go-sdk`,
+  cinque tool (`generate_qr`, `check_qr`, `fix_qr`, `scan_qr`, `generate_batch`) e due
+  risorse (`qrcody://options`, `qrcody://templates`).
+- Core condiviso `internal/generate` riusato da CLI e MCP, con preset, batch e
+  scansione; nuova documentazione per compilazione, configurazione dei client e
+  aggiunta di un tool.
+- Test MCP in memoria per handshake, `tools/list`, `tools/call` e lettura delle
+  risorse.
+
 ### In valutazione
 
 - Accelerazione GPU Metal: esplicitamente fuori scope nella versione attuale,

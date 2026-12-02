@@ -18,7 +18,7 @@ import (
 	"strings"
 	"sync"
 
-	"qrcody/internal/qr"
+	"github.com/Ciuffetto288/QRCody/internal/qr"
 )
 
 // Options configura la generazione batch.

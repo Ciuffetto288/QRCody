@@ -4,7 +4,7 @@ import (
 	"image"
 	"testing"
 
-	"qrcody/engine"
+	"github.com/Ciuffetto288/QRCody/engine"
 )
 
 // TestCustomRegistryEndToEnd registra forma, texture, effetto e blend

@@ -10,7 +10,7 @@ import (
 	"sort"
 	"time"
 
-	"qrcody/internal/qr"
+	"github.com/Ciuffetto288/QRCody/internal/qr"
 )
 
 const fileVersion = 1

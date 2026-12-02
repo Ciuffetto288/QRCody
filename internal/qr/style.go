@@ -6,7 +6,7 @@ import (
 	"strconv"
 	"strings"
 
-	"qrcody/engine"
+	"github.com/Ciuffetto288/QRCody/engine"
 )
 
 // Color è un colore esadecimale #RRGGBB o #RRGGBBAA.

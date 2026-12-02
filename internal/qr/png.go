@@ -23,7 +23,7 @@ import (
 	"golang.org/x/image/font/opentype"
 	_ "golang.org/x/image/webp"
 
-	"qrcody/engine"
+	"github.com/Ciuffetto288/QRCody/engine"
 )
 
 var (

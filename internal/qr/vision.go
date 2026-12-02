@@ -14,9 +14,9 @@ import (
 	"github.com/liyue201/goqr"
 	"github.com/makiuchi-d/gozxing"
 
+	"github.com/Ciuffetto288/QRCody/engine"
 	"github.com/makiuchi-d/gozxing/qrcode"
 	xdraw "golang.org/x/image/draw"
-	"qrcody/engine"
 )
 
 // CameraProfile descrive una condizione di ripresa simulata.

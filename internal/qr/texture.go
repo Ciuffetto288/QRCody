@@ -4,7 +4,7 @@ import (
 	"image"
 	"math"
 
-	"qrcody/engine"
+	"github.com/Ciuffetto288/QRCody/engine"
 )
 
 // textureSample restituisce colore e alpha della texture nel punto globale

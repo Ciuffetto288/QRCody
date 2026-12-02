@@ -8,7 +8,7 @@ import (
 	"image/png"
 	"os"
 
-	"qrcody/internal/qr"
+	"github.com/Ciuffetto288/QRCody/internal/qr"
 )
 
 func main() {

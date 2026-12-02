@@ -15,12 +15,16 @@
   <img alt="Wails" src="https://img.shields.io/badge/Wails-v2.17-DF0000">
   <img alt="Offline" src="https://img.shields.io/badge/offline-100%25-16A34A">
   <img alt="License" src="https://img.shields.io/badge/license-AGPL--3.0-blue">
+  <a href="#install-with-go">
+    <img alt="go install" src="https://img.shields.io/github/v/tag/Ciuffetto288/QRCody?label=go%20install&logo=go&color=00ADD8">
+  </a>
 </p>
 
 <p align="center">
   <a href="#features">Features</a> ·
   <a href="#getting-started">Getting started</a> ·
   <a href="#cli">CLI</a> ·
+  <a href="#mcp-server">MCP</a> ·
   <a href="#tests">Tests</a> ·
   <a href="#project-layout">Project layout</a> ·
   <a href="CONTRIBUTING.md">Contributing</a> ·
@@ -39,110 +43,30 @@
 
 ## Features
 
-- **13 content types** with dedicated fields and correct encoding: link, text, Wi-Fi,
-  vCard contact (with mobile and birthday), email, SMS, phone, location with label,
-  calendar event (including all-day events and links), social profile (17 platforms),
-  crypto address (Bitcoin, Ethereum, Litecoin, Dogecoin, Monero), WhatsApp chat with
-  a pre-filled message, and SEPA/EPC payment with IBAN.
-- **Full customization**: 18 module shapes (square, rounded, dots, classy, diamond,
-  star, plus, triangle, hexagon, squircle, cross, leaf, shield, cut, extra, octagon,
-  notch, burst) with rotation, size, spacing, deterministic artistic irregularity and
-  connected modules; independent eyes (frame and pupil) with 8 safe shapes, thickness
-  and rotation; linear, radial, conic and repeating gradients with up to 5 colors,
-  background gradient, optional dithering, decorative patterns (dots, grid, lines,
-  waves, hexagons, scanlines), separate eye colors, logo with shape, opacity, mask and
-  colored border, frame with title and subtitle above or below (sans, monospace or
-  italic font, alignment and letter spacing), 7 card shapes (rectangle, rounded,
-  circle, squircle, arch, ticket, hexagon), solid or dashed border, outer shadow,
-  quiet zone and transparent background.
-- **Creative engine**: a real Go rasterizer with an RGBA float canvas, distance-field
-  shapes with analytic anti-aliasing, layered compositing and Catmull-Rom resizing.
-  Rendering is organized in the `engine` package as a declarative stage pipeline
-  (background, pattern, modules, mask, eyes, logo, frame, finish) with per-stage
-  timing reports; the QR renderer sits on top of this API. Textures (noise, dots,
-  stripes, checker, grid, halftone, waves, bricks, scanlines, speckle, rings or
-  image), effects (emboss, engrave, 3D bevel, gloss, inner/outer glow, neon, inner
-  shadow, outline, shadow), grayscale PNG masks, pixelation, local contrast and
-  brightness, deterministic variation of shape, color, scale and rotation, and
-  per-module overrides (shape, color, scale, rotation, opacity, texture, effect).
-  Finder, timing, alignment and format information are protected: masks and overrides
-  cannot erase or distort them. **Readability protection** automatically limits
-  textures, effects and variations to the safest values. The **creative gallery**
-  provides ready-made presets for textures, effects and masks (center circle, diamond,
-  plate, ring, speckle, diagonal band and grid) and lets you save your own
-  combinations of textures, effects and masks for reuse. Preview and export use the
-  same engine: with the creative engine on, the SVG also embeds the raster, so the
-  result is identical byte for byte.
-- **Camera check**: the QR is regenerated and read back while simulating 21 real-world
-  conditions — sharp, smartphone, print, distance, tilt, perspective, low light,
-  motion, dirty lens, reflections, JPEG compression, screen, warm light, vignetting,
-  curved surface, print defect, wear and creases, screenshot, direct flash, rolling
-  shutter and partial obstruction — with resizing, optical distortion, perspective,
-  blur, motion trail, ink bleed, paper grain, scratches, screen banding, flash glare,
-  noise, exposure, white balance, moiré and multiple binarization passes (hybrid,
-  global, Otsu, Sauvola, Wolf and Niblack), adaptive contrast, sharpening and
-  upscaling. A **second independent decoder** (goqr) kicks in when the primary
-  binarizers fail, so verification does not depend on a single algorithm. Finder,
-  timing, alignment and format modules are protected in the module editor too, where
-  they are shown as locked. Each profile reports outcome, category, difficulty, time
-  and decoded text; the report includes an A+–F grade, per-category scores and advice.
-- **Safety margin**: a dedicated analysis measures the minimum readable width, minimum
-  JPEG quality, pixels per module and the recommended print size at 300 DPI, with
-  practical advice. The app's export runs the camera check before writing the file and
-  stops if the code is not readable; you can force the export with an explicit
-  confirmation.
-- **Vector PDF**: when the style allows it (simple shapes, no creative textures,
-  patterns, shadows or special cards) the print PDF draws modules and eyes as vectors,
-  with colors and gradients sampled per module. Complex styles automatically fall back
-  to a high-resolution image, so print output always stays correct.
-- **Brand kit**: save primary/secondary/accent colors, background, logo and brand
-  shapes once and reapply them to any code in one click, with full management
-  (create, apply, delete).
-- **Industry templates**: twelve templates for food and drink, services, sport, home,
-  health, tourism, retail, events and education, with consistent content and style.
-- **Variant comparison**: compare up to four styles of the same content side by side
-  with preview, score and camera check, then apply the best one.
-- **Portable packages**: export and import a `.qrcodypack` archive with project,
-  presets and brand kits; assets are embedded, so the package stays self-contained and
-  offline.
-- **Calibration on real photos**: the CLI analyzes a photo or a folder of photos,
-  measures readability, minimum width and minimum JPEG quality, and suggests the most
-  suitable verification severity.
-- **Diagnostics and automatic fixes**: the *What the camera sees* gallery shows the
-  real degraded images for each profile, so it is immediately clear why a code fails.
-  *Fix and re-check* applies progressive corrections (ECC, quiet zone, modules, logo,
-  creative engine) and repeats the check. The full report — style, print, camera,
-  margins and advice — can be saved as JSON.
-- **Everyday workflow**: autosave with recovery after an abnormal close, copy the PNG
-  to the clipboard, fit/1:1/200%/actual-print zoom, and automatic warnings when the
-  physical size produces modules that are too small.
-- **Palette from logo**: QRcody extracts the dominant colors from the uploaded image
-  and applies them to modules, eyes and gradient in one click.
-- **Quick styles and themes**: nine ready-made combinations (Classic, Minimal, Soft,
-  Ocean, Violet, Gold, Mint, Neon, Rings), the *Surprise me* button that generates a
-  random readable style, user-saved presets, and themes that can be exported/imported
-  as `.qrcodytheme` files.
-- **Verified quality**: 0–100 readability score, WCAG contrast check, *self-check* and
-  margin analysis — the binary decodes the QR it just generated with the camera
-  profiles and warns you if it is not readable. Risky configurations (for example
-  modules that are too small or too distorted) are flagged and can be blocked before
-  export.
-- **Export**: vector SVG, PNG up to 4096 px, JPEG and TIFF, PDF with 1/2/4/6/9/12/16/24
-  QR codes per page (A4, A3, A5, Letter, Legal), captions and crop marks. You can set
-  the width in millimeters and the DPI: the PNG is calculated accordingly.
-- **Batch**: CSV → ZIP (PNG, SVG or JPEG) or multipage PDF, parallel workers, progress
-  bar, upfront validation, optional camera check that skips unreadable rows, resume an
-  interrupted batch, `{{column}}` variables in content and file name, and a
-  `report.csv` with the outcome.
-- **CLI**: `qrcody-cli` to generate a single QR or a batch from the terminal, with the
-  same styles as the app.
-- **Templates and command palette**: eight templates (business card, guest Wi-Fi,
-  menu, invitation, payment, social, WhatsApp, flyer) apply content and style in one
-  click; with ⌘K you can search and run any command without the mouse.
-- **Projects**: versioned `.qrcody` files, style presets, recent history, and drag and
-  drop of projects, images and CSV files directly into the window.
-- **Italian and English interface** with an in-app language selector, light/dark theme,
-  undo/redo (⌘Z / ⇧⌘Z) and ⌘S / ⌘E / ⌘N / ⌘K shortcuts.
+- **Thirteen content types**: links, text, Wi-Fi, vCard, email, SMS, phone, location,
+  events, social profiles, crypto addresses, WhatsApp and SEPA payments, each with
+  dedicated fields and correct encoding.
+- **Full customization**: module and eye shapes, gradients, decorative patterns, logos,
+  frames, cards, borders and shadows, with deterministic variation and readability
+  protection.
+- **Creative engine**: a native Go rasterizer with a declarative stage pipeline,
+  textures, effects, masks, per-module overrides and byte-identical preview/export.
+- **Camera check**: 21 real-world profiles with resizing, distortion, blur, noise and
+  compression, backed by multiple binarizers and a second independent decoder.
+- **Verified quality**: 0–100 readability score, WCAG contrast, safety margins and
+  export blocking, with A+–F reports and automatic fixes.
+- **Export**: SVG, PNG up to 4096 px, JPEG, TIFF and PDF, including vector PDF when the
+  style allows it, with configurable millimeters and DPI.
+- **Batch**: CSV → ZIP or multipage PDF with parallel workers, validation, resume,
+  `{{column}}` variables and a `report.csv`.
+- **CLI and MCP**: one `qrcody` binary for generation, batch, verification,
+  calibration and the MCP server, fully offline.
+- **Templates and presets**: industry templates, quick styles, brand kits, portable
+  packages, themes and variant comparison.
+- **Projects and workflow**: versioned `.qrcody` files, presets, recents, drag and
+  drop, autosave and a command palette.
+- **Italian and English interface** with light/dark theme, undo/redo and keyboard
+  shortcuts.
 
 ## Requirements
 
@@ -161,6 +85,26 @@ open build/bin/QRcody.app        # macOS
 # build/bin/QRcody               # Linux
 ```
 
+### Install with Go
+
+With Go 1.26+ installed, the CLI and MCP server can be installed directly:
+
+```bash
+go install github.com/Ciuffetto288/QRCody/cmd/qrcody@latest
+```
+
+Go downloads the module and its dependencies automatically. The binary is placed in
+`$(go env GOPATH)/bin` (usually `~/go/bin`, or `%USERPROFILE%\go\bin` on Windows),
+which must be in `PATH`. This installs the CLI and MCP server only; the desktop app
+still requires `make build`.
+
+To build only the CLI and MCP server, without the GUI dependencies:
+
+```bash
+make qrcody
+./build/bin/qrcody help
+```
+
 For development with hot reload:
 
 ```bash
@@ -168,6 +112,44 @@ make dev
 ```
 
 ## CLI
+
+QRcody ships two terminal entry points that share the same engine, styles and camera
+check as the desktop app.
+
+### qrcody
+
+`qrcody` is the unified binary for generation, batch processing, image verification,
+calibration and the MCP server.
+
+```bash
+make qrcody
+./build/bin/qrcody help
+./build/bin/qrcody gen "https://example.com" -o qr.png
+./build/bin/qrcody gen -format svg -shape rounded -frame "SCAN ME" "Hello!"
+./build/bin/qrcody gen -preset ocean -verify "https://example.com"
+./build/bin/qrcody gen -mm 40 -dpi 300 -o label.png "Table 7"
+./build/bin/qrcody gen -template ristorante -o menu.png
+./build/bin/qrcody gen -creative -texture dots -effect bevel -o artistic.png "https://example.com"
+./build/bin/qrcody batch -csv examples/batch.csv -o qr.zip -pattern 'qr-{{filename}}' -verify
+./build/bin/qrcody batch -csv examples/batch.csv -o qr.pdf -format pdf
+./build/bin/qrcody verify qr.png
+./build/bin/qrcody verify -json qr.png
+./build/bin/qrcody calibrate ./photos -report calibration.json
+./build/bin/qrcody mcp
+```
+
+`qrcody gen -h` and the other subcommand help pages list every option. `-verify` runs
+the camera check before writing and fails when the code is unreadable;
+`-verify-level` chooses the severity (relaxed, normal, strict). `-preset` applies one
+of the nine ready styles; `-template` starts from an industry template (content and
+style); `-margins` and `-report` print safety-margin and full diagnostic data;
+`-engine-stats` prints the graphics engine stage timings. Use `-lang it|en` or
+`QRCODY_LANG` to choose the message language.
+
+### qrcody-cli
+
+`qrcody-cli` is the original command and remains available for existing scripts. It is
+built by `make cli` and keeps the complete flag set of the previous releases.
 
 ```bash
 make cli
@@ -189,7 +171,7 @@ make cli
 ./build/bin/qrcody-cli -format pdf -pdf-vector -o vector.pdf "https://example.com"
 ./build/bin/qrcody-cli -calibrate ./photos -calibrate-report calibration.json
 ./build/bin/qrcody-cli -template ristorante -o menu.png   # industry content and style
-./build/bin/qrcody-cli batch -csv examples/batch.csv -o qr.zip -pattern 'qr-{{nome}}' -verify
+./build/bin/qrcody-cli batch -csv examples/batch.csv -o qr.zip -pattern 'qr-{{filename}}' -verify
 ./build/bin/qrcody-cli batch -csv examples/batch.csv -o qr.pdf -format pdf
 ```
 
@@ -210,6 +192,92 @@ available in the app through the **Graphics engine: stage timings** button on th
 Quality tab. Use `--lang it|en` or `QRCODY_LANG` to choose the CLI language; messages
 default to English.
 
+## MCP server
+
+`qrcody mcp` runs a Model Context Protocol server over stdio, so AI agents and editors
+can generate and validate QR codes with the same engine. The server is local-only: no
+sockets, no remote calls and no credentials.
+
+### Build and install
+
+```bash
+make qrcody
+install -m 0755 build/bin/qrcody ~/.local/bin/qrcody   # macOS / Linux
+```
+
+On Windows, copy `build\bin\qrcody.exe` to a folder in `PATH`.
+
+OpenCode, global configuration (`~/.config/opencode/opencode.jsonc`):
+
+```jsonc
+{
+  "mcp": {
+    "servers": {
+      "qrcody": {
+        "type": "local",
+        "command": ["/absolute/path/to/qrcody", "mcp"]
+      }
+    }
+  }
+}
+```
+
+Claude Desktop (`~/Library/Application Support/Claude/claude_desktop_config.json` on
+macOS, `%APPDATA%\Claude\claude_desktop_config.json` on Windows):
+
+```json
+{
+  "mcpServers": {
+    "qrcody": {
+      "command": "/absolute/path/to/qrcody",
+      "args": ["mcp"]
+    }
+  }
+}
+```
+
+Any other MCP client uses command `qrcody`, argument `mcp` and the stdio transport.
+
+### Tools
+
+| Tool | What it does |
+|---|---|
+| `generate_qr` | Generates one QR (PNG, SVG, PDF, JPG or TIFF) and verifies it. Accepts plain content or typed data, a preset, a template or a partial style, plus logo, mask, size, millimeters and PDF layout. `verify` defaults to `warn`; `strict` fails without writing. |
+| `check_qr` | Runs the full diagnostic without writing files: camera profiles, margins, minimum print size, JPEG quality and print assessment. |
+| `fix_qr` | Repairs a risky style step by step and returns the corrected style. Set `generate=true` to render it immediately. |
+| `scan_qr` | Decodes and scores a local image, optionally checking the expected content. |
+| `generate_batch` | Generates many QR codes from CSV and packs them into a ZIP or PDF, with per-row results. |
+
+### Resources
+
+| Resource | Content |
+|---|---|
+| `qrcody://options` | Content types, presets, valid shapes, textures, effects, formats and verification modes. |
+| `qrcody://templates` | Industry templates with `id`, `name`, `category`, `hint`, `swatch` and example content. |
+
+Typical workflow:
+
+```text
+generate_qr -> check_qr -> fix_qr -> generate_qr
+```
+
+### Implementation
+
+The MCP layer is a thin adapter over the shared generation core:
+
+- `cmd/qrcody/main.go` dispatches subcommands and starts the stdio server.
+- `internal/generate` contains generation, presets, batch and scanning, shared by both
+  CLIs.
+- `internal/mcpserver` defines typed tool schemas, handlers and resources. `New`
+  registers them with the official Go SDK and `Run` serves them over
+  `mcp.StdioTransport`.
+- `internal/mcpserver/server_test.go` covers handshake, tool discovery, calls and
+  resources in memory.
+
+To add a tool, put reusable logic in `internal/generate`, define typed input/output
+structs with `json` and `jsonschema` tags, register the handler with `mcp.AddTool`, and
+add a test in `internal/mcpserver`.
+
 ## Tests
 
 ```bash
@@ -222,7 +290,8 @@ border, background patterns, top/bottom frames, card shapes, border and shadow,
 JPEG/TIFF export, palettes, readability score, safety margins, export blocking, the
 second decoder, protection of functional modules, diagnostic reports, automatic fixes,
 camera samples, vector PDF, industry templates, brand kits, packages, calibration on
-photos, variant comparison, batch and project persistence. Creative engine tests
+photos, variant comparison, batch, project persistence and the MCP server (handshake,
+`tools/list`, every `tools/call` family and resource reads). Creative engine tests
 verify determinism, new shapes, textures and effects, masks, overrides, safe mode, SVG
 fallback and readability with the camera profiles; the `engine` package tests cover
 canvas, blending, resizing, SDF, analytic coverage, color, stage order, error
@@ -235,6 +304,7 @@ vector, raster and creative rendering.
 ```bash
 go test ./engine -v
 go test ./internal/qr -run 'TestEngine|TestCreative|TestCamera|TestPreviewExportParity' -v
+go test ./internal/mcpserver -v
 go test -race ./engine ./internal/qr -run 'TestParallel|TestEnginePipeline' -v
 go test ./internal/qr -bench 'BenchmarkRender' -benchtime 3x
 ```
@@ -270,7 +340,11 @@ before generating.
 ```
 main.go                 Wails bootstrap
 app.go                  API between UI and engine
-cmd/qrcody-cli          terminal generator
+cmd/qrcody              unified CLI + MCP server (gen, batch, verify, calibrate, mcp)
+cmd/qrcody-cli          legacy terminal generator with the full flag set
+internal/cliflags       style flags shared by the CLIs
+internal/generate       shared generation, presets, batch and scan core
+internal/mcpserver      MCP server, tool schemas, handlers, resources and tests
 engine                  graphics engine: RGBA float canvas, SDF, color,
                         stage pipeline, serializable spec and renderer with reports
 internal/qr             encoding, styles, QR renderer on top of the engine, SVG/PNG/PDF,
@@ -352,6 +426,7 @@ the terms of all dependencies listed in
 
 QRcody uses [Wails](https://wails.io/), [gozxing](https://github.com/makiuchi-d/gozxing),
 [goqr](https://github.com/liyue201/goqr), [go-pdf/fpdf](https://github.com/go-pdf/fpdf),
-[golang.org/x/image](https://pkg.go.dev/golang.org/x/image) and
-[rsc.io/qr](https://pkg.go.dev/rsc.io/qr). Thanks to the authors and maintainers of
-these projects.
+[golang.org/x/image](https://pkg.go.dev/golang.org/x/image),
+[rsc.io/qr](https://pkg.go.dev/rsc.io/qr) and the
+[MCP Go SDK](https://github.com/modelcontextprotocol/go-sdk). Thanks to the authors and
+maintainers of these projects.

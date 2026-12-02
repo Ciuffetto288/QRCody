@@ -7,7 +7,7 @@ a style and content into an image.
 
 This separation is deliberate: the engine can be tested without QR codes, and the QR
 renderer can change without rewriting the canvas, SDF or compositing. The `engine`
-package is public and importable as `qrcody/engine`; `internal/qr` stays internal to
+package is public and importable as `github.com/Ciuffetto288/QRCody/engine`; `internal/qr` stays internal to
 the app.
 
 ## Layout

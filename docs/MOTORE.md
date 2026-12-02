@@ -7,7 +7,7 @@ matrice, stile e contenuto in un'immagine.
 
 Questa separazione è deliberata: il motore può essere testato senza QR e il
 renderer QR può cambiare senza riscrivere canvas, SDF o compositing. Il package
-`engine` è pubblico e importabile come `qrcody/engine`; `internal/qr` resta
+`engine` è pubblico e importabile come `github.com/Ciuffetto288/QRCody/engine`; `internal/qr` resta
 interno all'app.
 
 ## Struttura

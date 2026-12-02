@@ -21,9 +21,9 @@ import (
 	"reflect"
 	"strings"
 
-	"qrcody/internal/applang"
-	"qrcody/internal/batch"
-	"qrcody/internal/qr"
+	"github.com/Ciuffetto288/QRCody/internal/applang"
+	"github.com/Ciuffetto288/QRCody/internal/batch"
+	"github.com/Ciuffetto288/QRCody/internal/qr"
 )
 
 func t(it, en string) string {

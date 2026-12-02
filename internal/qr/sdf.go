@@ -3,7 +3,7 @@ package qr
 import (
 	"math"
 
-	"qrcody/engine"
+	"github.com/Ciuffetto288/QRCody/engine"
 )
 
 // shapeSDF mappa i nomi delle forme QR sulle primitive del motore.

@@ -11,7 +11,7 @@ import (
 	"runtime"
 	"strings"
 
-	"qrcody/engine"
+	"github.com/Ciuffetto288/QRCody/engine"
 )
 
 // layout descrive la disposizione verticale di QR e cornice in moduli.

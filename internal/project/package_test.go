@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"qrcody/internal/qr"
+	"github.com/Ciuffetto288/QRCody/internal/qr"
 )
 
 func TestBrandKitApply(t *testing.T) {

@@ -16,10 +16,10 @@ import (
 
 	"github.com/wailsapp/wails/v2/pkg/runtime"
 
-	"qrcody/internal/applang"
-	"qrcody/internal/batch"
-	"qrcody/internal/project"
-	"qrcody/internal/qr"
+	"github.com/Ciuffetto288/QRCody/internal/applang"
+	"github.com/Ciuffetto288/QRCody/internal/batch"
+	"github.com/Ciuffetto288/QRCody/internal/project"
+	"github.com/Ciuffetto288/QRCody/internal/qr"
 )
 
 // App è il ponte tra interfaccia e motore QR.

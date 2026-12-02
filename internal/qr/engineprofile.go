@@ -4,7 +4,7 @@ import (
 	"runtime"
 	"time"
 
-	"qrcody/engine"
+	"github.com/Ciuffetto288/QRCody/engine"
 )
 
 // EngineStage descrive il tempo di uno stage del motore.

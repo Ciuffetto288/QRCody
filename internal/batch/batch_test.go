@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"qrcody/internal/qr"
+	"github.com/Ciuffetto288/QRCody/internal/qr"
 )
 
 func TestRun(t *testing.T) {

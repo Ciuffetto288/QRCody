@@ -4,7 +4,7 @@ import (
 	"image"
 	"math"
 
-	"qrcody/engine"
+	"github.com/Ciuffetto288/QRCody/engine"
 )
 
 // applyCurve simula un'etichetta applicata a una superficie cilindrica

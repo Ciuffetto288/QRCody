@@ -9,7 +9,7 @@ import (
 	"github.com/wailsapp/wails/v2/pkg/options/assetserver"
 	"github.com/wailsapp/wails/v2/pkg/options/mac"
 
-	"qrcody/internal/applang"
+	"github.com/Ciuffetto288/QRCody/internal/applang"
 )
 
 //go:embed all:frontend/dist

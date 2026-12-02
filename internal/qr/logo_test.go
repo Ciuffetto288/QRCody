@@ -5,7 +5,7 @@ import (
 	"image/color"
 	"testing"
 
-	"qrcody/engine"
+	"github.com/Ciuffetto288/QRCody/engine"
 )
 
 func TestScaleImageHQCanvas(t *testing.T) {
